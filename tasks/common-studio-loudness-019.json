@@ -1,0 +1,44 @@
+{
+  "id": "common-studio-loudness-019",
+  "title": "BS.1770 loudness and true-peak meter, the numpy dependency and the environment record",
+  "project": "common-studio",
+  "type": "code",
+  "lane": "donated",
+  "priority": "high",
+  "domain": [
+    "music",
+    "open-culture",
+    "public-domain",
+    "software"
+  ],
+  "riskTier": "low",
+  "urgent": false,
+  "deliverable": "pr",
+  "tokenEstimate": "large",
+  "status": "open",
+  "context": "Common Studio is an open, public-domain music production studio in software, written new in Python and released under the Unlicense. Milestones M1 to M3 shipped the core model and score representation, ingest with the licence-evidence gate, the pre-render checkers and the sourcing and asset licence policy. This task is part of round 2 (M4 to M6), which takes the spine from a checked score to a certified recording. The clean-room rule in section 8 of policy/sourcing-and-asset-licence-policy.md applies: nothing is copied from the owner's private reference pipeline, and every name, format and value is authored new. The only runtime dependency allowed is numpy, pinned to 2.5.5; scipy, soundfile and any other new dependency are not used. No audio or other binary file is committed: test signals are generated in the test code. This task is in M4 and needs only what M1 to M3 shipped; it does not depend on any other M4 task.",
+  "objective": "Add the project's own loudness and true-peak meter under src/common_studio/audio/, written new from the published definition (ITU-R BS.1770). This task also adds numpy as the one runtime dependency, raises the minimum Python version to 3.12, and adds the function that returns the environment record.",
+  "acceptanceCriteria": [
+    "AC-24: Integrated loudness (ITU-R BS.1770, with K-weighting and both the absolute and relative gates) and true peak (at least 4x oversampling) are measured by the project's own code on 48 kHz mono and stereo signals, within 0.1 LU for integrated loudness and +0.2/-0.4 dB for true peak.",
+    "AC-24: Tests use signals generated in the test code: a 0 dBFS 997 Hz sine in one channel reads -3.01 LUFS; EBU Tech 3341 signals 1 to 5 for loudness and 15 to 19 for true peak each read their published value within the tolerance. No audio file is committed.",
+    "pyproject.toml lists numpy==2.5.5 as the only runtime dependency and requires Python 3.12 or later; this task asks for that change to pyproject.toml. The licence audit still passes in CI. No filter or resampling routine comes from scipy or any other package.",
+    "src/common_studio/environment.py returns the environment record: operating system, CPU architecture, the CPU features numpy reports, and the Python, numpy and project versions. A test checks that the function returns each field as a non-empty value.",
+    "Nothing is copied from the private reference pipeline; every name, format and value is authored new.",
+    "Tests pass in CI; every commit is DCO signed-off."
+  ],
+  "output": "A pull request adding src/common_studio/audio/ (loudness and true-peak meter), src/common_studio/environment.py, the pyproject.toml change and tests under tests/.",
+  "verifiedNeed": false,
+  "provenance": "generated",
+  "inputs": "none",
+  "outputLicense": "Unlicense",
+  "lifecycle": "ai-full",
+  "reviewPolicy": {
+    "vendors": 2,
+    "evaluators": [],
+    "humanCheckpoints": [
+      "spec",
+      "plan",
+      "ship"
+    ]
+  }
+}

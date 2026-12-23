@@ -1,0 +1,43 @@
+{
+  "id": "common-studio-manifest-018",
+  "title": "Asset manifest and loader that refuses a licence the policy refuses",
+  "project": "common-studio",
+  "type": "code",
+  "lane": "donated",
+  "priority": "high",
+  "domain": [
+    "music",
+    "open-culture",
+    "public-domain",
+    "software"
+  ],
+  "riskTier": "low",
+  "urgent": false,
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "status": "open",
+  "context": "Common Studio is an open, public-domain music production studio in software, written new in Python and released under the Unlicense. Milestones M1 to M3 shipped the core model and score representation, ingest with the licence-evidence gate, the pre-render checkers and the sourcing and asset licence policy. This task is part of round 2 (M4 to M6), which takes the spine from a checked score to a certified recording. The clean-room rule in section 8 of policy/sourcing-and-asset-licence-policy.md applies: nothing is copied from the owner's private reference pipeline, and every name, format and value is authored new. The only runtime dependency allowed is numpy, pinned to 2.5.5; scipy, soundfile and any other new dependency are not used. No audio or other binary file is committed: test signals are generated in the test code. This task is in M4 and needs only what M1 to M3 shipped; it does not depend on any other M4 task.",
+  "objective": "Add src/common_studio/assets.py: the asset manifest format and a loader through which every instrument, sample and impulse response enters a render, enforcing section 7 of policy/sourcing-and-asset-licence-policy.md.",
+  "acceptanceCriteria": [
+    "AC-20: A manifest entry has source, licence, checked_at, checker and sha256, plus basis when the licence is public-domain and attribution when the licence asks for it. The loader accepts only licences the policy's section 7.1 allows and refuses everything else, including non-commercial, no-derivatives, share-alike, copyleft, custom, missing and unknown licences, and refuses a file whose bytes do not match its sha256. The loaded asset exposes its attribution to the certificate writer.",
+    "AC-20: Loader tests hold one accepted case each for public-domain, a dedication and an attribution licence; one refused case for each refused class named above, for a missing required field, for a missing attribution and for a hash mismatch. Each refusal names the entry and the reason.",
+    "The allowed licence set is read from one place in the code that names the policy section it follows, and test assets are small text files authored for the project.",
+    "Nothing is copied from the private reference pipeline; every name, format and value is authored new.",
+    "Tests pass in CI; every commit is DCO signed-off."
+  ],
+  "output": "A pull request adding src/common_studio/assets.py and its tests and text fixtures under tests/.",
+  "verifiedNeed": false,
+  "provenance": "generated",
+  "inputs": "none",
+  "outputLicense": "Unlicense",
+  "lifecycle": "ai-full",
+  "reviewPolicy": {
+    "vendors": 2,
+    "evaluators": [],
+    "humanCheckpoints": [
+      "spec",
+      "plan",
+      "ship"
+    ]
+  }
+}

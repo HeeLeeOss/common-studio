@@ -1,0 +1,44 @@
+{
+  "id": "common-studio-certificate-030",
+  "title": "Clearance certificate writer with the credential and path scanner",
+  "project": "common-studio",
+  "type": "code",
+  "lane": "donated",
+  "priority": "high",
+  "domain": [
+    "music",
+    "open-culture",
+    "public-domain",
+    "software"
+  ],
+  "riskTier": "low",
+  "urgent": false,
+  "deliverable": "pr",
+  "tokenEstimate": "large",
+  "status": "open",
+  "context": "Common Studio is an open, public-domain music production studio in software, written new in Python and released under the Unlicense. Milestones M1 to M3 shipped the core model and score representation, ingest with the licence-evidence gate, the pre-render checkers and the sourcing and asset licence policy. This task is part of round 2 (M4 to M6), which takes the spine from a checked score to a certified recording. The clean-room rule in section 8 of policy/sourcing-and-asset-licence-policy.md applies: nothing is copied from the owner's private reference pipeline, and every name, format and value is authored new. The only runtime dependency allowed is numpy, pinned to 2.5.5; scipy, soundfile and any other new dependency are not used. No audio or other binary file is committed: test signals are generated in the test code. This task is in M5 and builds on what M1 to M4 shipped; it does not depend on any other M5 task.",
+  "objective": "Add the clearance certificate under src/common_studio/certificate/: its schema, a writer that produces provenance.json for a release, and the scanner the writer runs before it writes anything.",
+  "acceptanceCriteria": [
+    "AC-27: The certificate provenance.json records the three evidence records, every asset used with source, licence, basis where the manifest has one, checked_at, checker, sha256 and attribution where the licence asks for it, the merged configuration with its seed, the environment record, every checker and verifier result with any waivers, and the SHA-256 of the master, each stem and the MIDI file. Writing fails when an attribution-only asset has no attribution. A schema test, a test on a fixture release that checks each listed item, and a refused case for a missing attribution pass.",
+    "AC-29: The certificate contains no credential and no machine-specific path: no private key block, no token in a known provider format, no URL with credentials or a token parameter, no absolute path (POSIX, Windows drive or UNC), no ~ path and no path that climbs out with '..'. Repository-relative paths and https URLs in evidence and asset records are allowed. The writer runs the scanner and writes nothing when it finds one.",
+    "AC-29: A test per listed kind plants a case that is refused, and a passing case uses a fixture's real evidence records. Planted credentials are made-up strings in the provider's format, never real ones.",
+    "The fixture release in the tests is built from small generated files in a temporary directory.",
+    "Nothing is copied from the private reference pipeline; every name, format and value is authored new.",
+    "Tests pass in CI; every commit is DCO signed-off."
+  ],
+  "output": "A pull request adding src/common_studio/certificate/ (schema, writer and scanner) and its tests under tests/.",
+  "verifiedNeed": false,
+  "provenance": "generated",
+  "inputs": "none",
+  "outputLicense": "Unlicense",
+  "lifecycle": "ai-full",
+  "reviewPolicy": {
+    "vendors": 2,
+    "evaluators": [],
+    "humanCheckpoints": [
+      "spec",
+      "plan",
+      "ship"
+    ]
+  }
+}

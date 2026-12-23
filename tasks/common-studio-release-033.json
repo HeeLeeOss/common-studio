@@ -1,0 +1,43 @@
+{
+  "id": "common-studio-release-033",
+  "title": "The release stage and verify-release",
+  "project": "common-studio",
+  "type": "code",
+  "lane": "donated",
+  "priority": "high",
+  "domain": [
+    "music",
+    "open-culture",
+    "public-domain",
+    "software"
+  ],
+  "riskTier": "low",
+  "urgent": false,
+  "deliverable": "pr",
+  "tokenEstimate": "large",
+  "status": "open",
+  "context": "Common Studio is an open, public-domain music production studio in software, written new in Python and released under the Unlicense. Milestones M1 to M3 shipped the core model and score representation, ingest with the licence-evidence gate, the pre-render checkers and the sourcing and asset licence policy. This task is part of round 2 (M4 to M6), which takes the spine from a checked score to a certified recording. The clean-room rule in section 8 of policy/sourcing-and-asset-licence-policy.md applies: nothing is copied from the owner's private reference pipeline, and every name, format and value is authored new. The only runtime dependency allowed is numpy, pinned to 2.5.5; scipy, soundfile and any other new dependency are not used. No audio or other binary file is committed: test signals are generated in the test code. This task is in M6. M6's tasks build on each other and are worked one at a time, in id order, each started after the one before it has merged. It starts after the command-line task has merged.",
+  "objective": "Add the release stage and verify-release, in the library and as subcommands of the delivered command line: release writes the master, stems, MIDI and certificate; verify-release re-checks a release against its certificate.",
+  "acceptanceCriteria": [
+    "AC-28: A release stage writes the master, stems, MIDI and certificate, and refuses unless every earlier stage passed on its current inputs and the work's gate status is passed or confirmed. verify-release (library and CLI) hashes the release files against the certificate, compares the recorded evidence, assets and configuration with the repository, re-runs the checks, and, when the environment matches the one recorded, re-renders and compares the stem and master hashes. In another environment it reports the re-render as not run and names the difference, never as passed. Any mismatch fails and names the item.",
+    "AC-28: Tests show that a clean release passes; that a tampered master, a tampered stem, a changed evidence record, and a master changed together with its hash in the certificate each fail; that release is refused for a failed stage, an out-of-date stage and a flagged work; and that a simulated environment difference reports the re-render as not run.",
+    "Releases in the tests are written to a temporary directory; no release file is committed.",
+    "Nothing is copied from the private reference pipeline; every name, format and value is authored new.",
+    "Tests pass in CI; every commit is DCO signed-off."
+  ],
+  "output": "A pull request adding the release stage and verify-release under src/common_studio/, their subcommands and tests under tests/.",
+  "verifiedNeed": false,
+  "provenance": "generated",
+  "inputs": "none",
+  "outputLicense": "Unlicense",
+  "lifecycle": "ai-full",
+  "reviewPolicy": {
+    "vendors": 2,
+    "evaluators": [],
+    "humanCheckpoints": [
+      "spec",
+      "plan",
+      "ship"
+    ]
+  }
+}

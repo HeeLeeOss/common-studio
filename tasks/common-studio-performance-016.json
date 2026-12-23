@@ -1,0 +1,44 @@
+{
+  "id": "common-studio-performance-016",
+  "title": "Performance model, configuration, MIDI writer, and swing, groove and accent",
+  "project": "common-studio",
+  "type": "code",
+  "lane": "donated",
+  "priority": "high",
+  "domain": [
+    "music",
+    "open-culture",
+    "public-domain",
+    "software"
+  ],
+  "riskTier": "low",
+  "urgent": false,
+  "deliverable": "pr",
+  "tokenEstimate": "large",
+  "status": "open",
+  "context": "Common Studio is an open, public-domain music production studio in software, written new in Python and released under the Unlicense. Milestones M1 to M3 shipped the core model and score representation, ingest with the licence-evidence gate, the pre-render checkers and the sourcing and asset licence policy. This task is part of round 2 (M4 to M6), which takes the spine from a checked score to a certified recording. The clean-room rule in section 8 of policy/sourcing-and-asset-licence-policy.md applies: nothing is copied from the owner's private reference pipeline, and every name, format and value is authored new. The only runtime dependency allowed is numpy, pinned to 2.5.5; scipy, soundfile and any other new dependency are not used. No audio or other binary file is committed: test signals are generated in the test code. This task is in M4 and needs only what M1 to M3 shipped; it does not depend on any other M4 task.",
+  "objective": "Add the performance model under src/common_studio/perform/: a performance configuration kept separate from the score representation, the performed notes it produces, the fixed order in which effects apply, a Standard MIDI File writer, and the first effects (swing, groove and accent with the melody exemption).",
+  "acceptanceCriteria": [
+    "AC-16: A performance configuration, separate from the score representation and leaving its schema and hashes unchanged, names the melody part, the base tempo in beats per minute and the tonic. Swing, groove and accent apply to every other part; the melody part is exempt unless the configuration turns the exemption off. A configuration naming an unknown part, or lacking a tempo, is refused. Tests on a fixture arrangement compare note onsets and velocities with the exemption on and off, cover both refusals, and show the score hash unchanged.",
+    "The configuration also carries a seed, and its merged form serialises deterministically so that the runner can hash it and the certificate can record it.",
+    "The effect pipeline declares, in one documented order, a named slot for each later effect (rubato, ensemble desync, fills, chord roll and player traits), each a no-op until its module is added, so that a later task replaces only its own slot. Onsets never fall before beat 0 and velocities stay in 1 to 127 after any effect.",
+    "A writer saves a performance as a Standard MIDI File with its tempo, onsets, durations and velocities; a test reads the file back with the delivered MIDI parser and finds the same pitches and velocities, with onsets within one tick.",
+    "Nothing is copied from the private reference pipeline; every name, format and value is authored new.",
+    "Tests pass in CI; every commit is DCO signed-off."
+  ],
+  "output": "A pull request adding src/common_studio/perform/ (configuration, performance model, effect pipeline, swing, groove and accent, MIDI writer) and its tests under tests/.",
+  "verifiedNeed": false,
+  "provenance": "generated",
+  "inputs": "none",
+  "outputLicense": "Unlicense",
+  "lifecycle": "ai-full",
+  "reviewPolicy": {
+    "vendors": 2,
+    "evaluators": [],
+    "humanCheckpoints": [
+      "spec",
+      "plan",
+      "ship"
+    ]
+  }
+}
