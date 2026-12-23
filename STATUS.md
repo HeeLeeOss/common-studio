@@ -6,15 +6,15 @@ Generated from this repository's task files and the deed receipts on the host th
 
 | State | Tasks |
 | --- | --- |
-| open | 0 |
+| open | 20 |
 | in progress | 0 |
 | review | 0 |
-| done | 0 |
+| done | 1 |
 | delivered | 6 |
 
-Definition of shipped: not recorded
+This project is done when: Each milestone is a GitHub release on the project repository whose assets, fetched back from GitHub, match the bytes in the repository, with the licence gates and the clean-room review recorded; the studio is adopted by a partner only in a later milestone.
 
-receipts: 9 on this host
+receipts: 10 on this host
 
 ## Blockers
 
@@ -27,10 +27,13 @@ none
 | M1 | covered | Core, licence audit and sourcing policy |
 | M2 | covered | Ingest with the licence-evidence gate |
 | M3 | covered | Pre-render checkers and waivers |
+| M4 | no record | Foundations for sound: catalogue, runner, performance model, tuning, asset manifest and loudness meter |
+| M5 | no record | Performance effects, rendering, mixing, mastering, verification and the certificate |
+| M6 | no record | The command line, the release and one work end to end |
 
 ## Last sync
 
-2026-11-24T05:15:40Z (UTC), by hee-lee-oss ship
+2026-12-23T22:24:35Z (UTC), by hee-lee-oss complete
 
 ## Links
 
@@ -40,3 +43,4 @@ none
 - common-studio-ingest-002: PR https://github.com/HeeLeeOss/common-studio/pull/12; delivered (deployment-url) <https://github.com/HeeLeeOss/common-studio/releases/tag/shipped-m2>
 - common-studio-policy-010: PR https://github.com/HeeLeeOss/common-studio/pull/4; delivered (deployment-url) <https://github.com/HeeLeeOss/common-studio/releases/tag/shipped-m1>
 - common-studio-review-014: PR https://github.com/HeeLeeOss/common-studio/pull/6; delivered (deployment-url) <https://github.com/HeeLeeOss/common-studio/releases/tag/shipped-m1>
+- common-studio-tuning-017: PR https://github.com/HeeLeeOss/common-studio/pull/20
