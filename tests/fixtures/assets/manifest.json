@@ -1,0 +1,26 @@
+[
+  {
+    "path": "tiny-room.txt",
+    "sha256": "9defde0be28588b0f721c7a60f999a939ab1c8222b5801481e791e502e0a9de1",
+    "source": "authored: written for the Common Studio repository as a test fixture",
+    "licence": "CC0-1.0",
+    "checked_at": "2026-12-23",
+    "checker": "jdev1977"
+  },
+  {
+    "path": "soft-tick.txt",
+    "sha256": "4ab2495a0581c49f7b5748df0edebb2c3b3f3f732d1e746939f61397af513254",
+    "source": "authored: written for the Common Studio repository as a test fixture",
+    "licence": "CC0-1.0",
+    "checked_at": "2026-12-23",
+    "checker": "jdev1977"
+  },
+  {
+    "path": "reed-pipe.txt",
+    "sha256": "f6dc875659c2f575de29cf933855317b1307a247e79b93a293deb6203fb0d878",
+    "source": "authored: written for the Common Studio repository as a test fixture",
+    "licence": "CC0-1.0",
+    "checked_at": "2026-12-23",
+    "checker": "jdev1977"
+  }
+]

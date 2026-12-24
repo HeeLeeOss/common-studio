@@ -1,0 +1,6 @@
+# Authored for Common Studio as a test fixture. Dedicated under CC0-1.0.
+# A made-up impulse response, one sample value per line.
+1.0
+0.5
+0.25
+0.125
