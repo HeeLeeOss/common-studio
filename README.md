@@ -39,6 +39,19 @@ blocker is `waive(arrangement, "harmony-clash", reason, bars=())`, which needs a
 on the arrangement (not part of the score hash). `require_clear` raises `BlockedError` for an unwaived blocker.
 Authored fixtures for every check are in `common_studio.check_fixtures`.
 
+## Performance
+
+`common_studio.perform` says how a score is played, without changing the score or its hash.
+
+```python
+config = PerformanceConfig.from_dict({"melody": "melody", "tempo": 96, "tonic": 62, "seed": 7, "swing": 0.5})
+write_midi(perform(arrangement, config), "take.mid")
+```
+
+`swing`, `groove` and `accent` run from 0 to 1 and leave the melody part alone unless `melody_exempt` is false.
+`config.canonical_json()` is the merged configuration for hashing. The settings are listed in `perform/config.py`, and
+the fixed effect order, with a slot for each later effect, in `perform/pipeline.py`.
+
 ## Ingest and the licence-evidence gate
 
 `common_studio.ingest` reads ABC (`parse_abc`), uncompressed partwise MusicXML (`parse_musicxml`), Standard MIDI
