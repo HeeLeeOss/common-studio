@@ -3,6 +3,9 @@
 The filter is the project's own: a sinc under a Kaiser window, split into one set of taps per position
 between two input samples. The recommendation asks for at least 4x oversampling. This uses 8x, because
 4x can step over a crest near the top of the audio band by more than half a decibel.
+
+The filter is flat to well above 20 kHz and rolls off towards the 24 kHz Nyquist frequency. A short burst
+with its energy just under Nyquist can therefore read low: the tolerance is tested up to 22.5 kHz only.
 """
 
 from __future__ import annotations
@@ -14,8 +17,8 @@ from operator import mul
 from .signal import require_signal
 
 OVERSAMPLING = 8
-_HALF = 16  # input samples used on each side of an interpolated point
-_BETA = 8.0  # the shape of the Kaiser window
+_HALF = 32  # input samples used on each side of an interpolated point
+_BETA = 5.0  # the shape of the Kaiser window: lower narrows the roll-off and adds a little ripple
 _BLOCK = 256  # input samples examined together
 
 
