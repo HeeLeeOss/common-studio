@@ -1,0 +1,2 @@
+# Asset hashes are of exact bytes: never convert line endings.
+tests/fixtures/assets/* -text
