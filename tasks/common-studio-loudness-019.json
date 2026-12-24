@@ -15,7 +15,7 @@
   "urgent": false,
   "deliverable": "pr",
   "tokenEstimate": "large",
-  "status": "open",
+  "status": "done",
   "context": "Common Studio is an open, public-domain music production studio in software, written new in Python and released under the Unlicense. Milestones M1 to M3 shipped the core model and score representation, ingest with the licence-evidence gate, the pre-render checkers and the sourcing and asset licence policy. This task is part of round 2 (M4 to M6), which takes the spine from a checked score to a certified recording. The clean-room rule in section 8 of policy/sourcing-and-asset-licence-policy.md applies: nothing is copied from the owner's private reference pipeline, and every name, format and value is authored new. The project has no runtime dependencies: everything, the audio work included, is written new in pure standard-library Python, and no package such as scipy or soundfile is added. No audio or other binary file is committed: test signals are generated in the test code. This task is in M4 and needs only what M1 to M3 shipped; it does not depend on any other M4 task.",
   "objective": "Add the project's own loudness and true-peak meter under src/common_studio/audio/, written new from the published definition (ITU-R BS.1770). It is pure standard-library Python and changes no dependency. This task also adds the function that returns the environment record.",
   "acceptanceCriteria": [

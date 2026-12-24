@@ -6,15 +6,15 @@ Generated from this repository's task files and the deed receipts on the host th
 
 | State | Tasks |
 | --- | --- |
-| open | 17 |
+| open | 16 |
 | in progress | 0 |
 | review | 0 |
-| done | 4 |
+| done | 5 |
 | delivered | 6 |
 
 This project is done when: Each milestone is a GitHub release on the project repository whose assets, fetched back from GitHub, match the bytes in the repository, with the licence gates and the clean-room review recorded; the studio is adopted by a partner only in a later milestone.
 
-receipts: 13 on this host
+receipts: 15 on this host
 
 ## Blockers
 
@@ -33,7 +33,7 @@ none
 
 ## Last sync
 
-2026-12-24T12:14:28Z (UTC), by hee-lee-oss complete
+2026-12-24T14:21:46Z (UTC), by hee-lee-oss complete
 
 ## Links
 
@@ -42,6 +42,7 @@ none
 - common-studio-check-005: PR https://github.com/HeeLeeOss/common-studio/pull/2; delivered (deployment-url) <https://github.com/HeeLeeOss/common-studio/releases/tag/shipped-m3>
 - common-studio-core-001: PR https://github.com/HeeLeeOss/common-studio/pull/1; delivered (deployment-url) <https://github.com/HeeLeeOss/common-studio/releases/tag/shipped-m1>
 - common-studio-ingest-002: PR https://github.com/HeeLeeOss/common-studio/pull/12; delivered (deployment-url) <https://github.com/HeeLeeOss/common-studio/releases/tag/shipped-m2>
+- common-studio-loudness-019: PR https://github.com/HeeLeeOss/common-studio/pull/25
 - common-studio-manifest-018: PR https://github.com/HeeLeeOss/common-studio/pull/21
 - common-studio-performance-016: PR https://github.com/HeeLeeOss/common-studio/pull/23
 - common-studio-policy-010: PR https://github.com/HeeLeeOss/common-studio/pull/4; delivered (deployment-url) <https://github.com/HeeLeeOss/common-studio/releases/tag/shipped-m1>
