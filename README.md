@@ -60,3 +60,20 @@ sourcing policy in `policy/sourcing-and-asset-licence-policy.md`:
 Authored fixtures for all four formats, and the `work.yaml` the gate writes for each, are in
 `src/common_studio/ingest/fixtures/`; `python -m common_studio.ingest.fixture_evidence` regenerates the `work.yaml`
 files.
+
+## Catalogue and stage runner
+
+`common_studio.catalog` keeps one SQLite file in WAL mode. Its schema version is `user_version`, and the numbered
+migrations in `catalog/migrations.py` are applied when a file is opened. `Catalog.events(recording_id=None)` lists the
+event log: one event (stage, recording id, input hash, verdict, finished at in UTC) for every stage execution.
+
+```python
+with Catalog("catalogue.sqlite") as catalog:
+    runner = StageRunner(catalog)
+    runner.register("name", func, inputs=[...], outputs=[...], config={...}, seed=1, assets={name: sha256})
+    result = runner.run("work--style", score_hash=..., waivers=...)
+```
+
+`func(ctx)` reads `ctx.inputs`, writes `ctx.outputs` and fails by raising. Declare an upstream output as an input of
+the stage that reads it. A stage is skipped only when its last run passed with the same input hash, its outputs still
+match their recorded hashes and no earlier stage has run since; a failure stops the run.
