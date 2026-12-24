@@ -2,6 +2,8 @@
 
 The catalogue is one SQLite file in WAL mode (SQLite keeps ``-wal`` and ``-shm`` files beside it while it is open).
 The schema version is the file's ``user_version``; a new, empty or version-0 file is migrated on opening.
+
+A catalogue may be shared, so it holds no absolute path: see ``Catalog.recorded_path``.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ import sqlite3
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Iterator, Optional, Sequence, Union
 
 from .migrations import MIGRATIONS
@@ -25,12 +28,15 @@ class CatalogError(Exception):
 
 @dataclass(frozen=True)
 class Event:
-    """One stage execution. ``finished_at`` is ISO 8601 text in UTC; ``recording_id`` is None when not yet known."""
+    """One stage execution. ``finished_at`` is ISO 8601 text in UTC; ``recording_id`` is None when not yet known.
+
+    ``input_hash`` is None only for an event with no recording id whose stage had no input file to hash.
+    """
 
     id: int
     stage: str
     recording_id: Optional[str]
-    input_hash: str
+    input_hash: Optional[str]
     verdict: str
     finished_at: str
 
@@ -46,7 +52,7 @@ class LastRun:
     id: int
     verdict: str
     state_hash: str
-    outputs: tuple[tuple[str, str], ...]  # (path, sha256), in the declared order
+    outputs: tuple[tuple[str, str], ...]  # (recorded path, sha256), in the declared order
 
 
 _EVENT_COLUMNS = "id, stage, recording_id, input_hash, verdict, finished_at"
@@ -71,6 +77,7 @@ class Catalog:
                  migrations: Sequence[tuple[int, str]] = MIGRATIONS) -> None:
         if [number for number, _ in migrations] != list(range(1, len(migrations) + 1)):
             raise ValueError("migrations are numbered 1, 2, 3 ... in order")
+        self._folder = Path(os.path.abspath(path)).parent
         self._db = sqlite3.connect(path, isolation_level=None)  # transactions are begun explicitly
         try:
             self._open(path, migrations)
@@ -119,7 +126,19 @@ class Catalog:
     def __exit__(self, *exc: object) -> None:
         self.close()
 
-    def append_event(self, stage: str, recording_id: Optional[str], input_hash: str, verdict: str, *,
+    def recorded_path(self, path: Union[str, os.PathLike]) -> str:
+        """How an output file is written down: relative to the catalogue's folder, with ``/`` separators.
+
+        A file outside that folder is written as its name alone, so that no directory above the catalogue (a home
+        directory holds the user's name) gets into the file.
+        """
+        absolute = Path(os.path.abspath(path))
+        try:
+            return absolute.relative_to(self._folder).as_posix()
+        except ValueError:
+            return absolute.name
+
+    def append_event(self, stage: str, recording_id: Optional[str], input_hash: Optional[str], verdict: str, *,
                      state_hash: Optional[str] = None,
                      outputs: Sequence[tuple[str, str]] = ()) -> Event:
         """Append one event, finished now. ``state_hash`` (default: ``input_hash``) is what a later skip compares."""

@@ -11,7 +11,7 @@ MIGRATIONS: tuple[tuple[int, str], ...] = (
             id           INTEGER PRIMARY KEY AUTOINCREMENT,
             stage        TEXT NOT NULL,
             recording_id TEXT,
-            input_hash   TEXT NOT NULL,
+            input_hash   TEXT CHECK (input_hash IS NOT NULL OR recording_id IS NULL),
             state_hash   TEXT NOT NULL,
             verdict      TEXT NOT NULL CHECK (verdict IN ('passed', 'failed')),
             finished_at  TEXT NOT NULL

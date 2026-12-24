@@ -77,3 +77,7 @@ with Catalog("catalogue.sqlite") as catalog:
 `func(ctx)` reads `ctx.inputs`, writes `ctx.outputs` and fails by raising. Declare an upstream output as an input of
 the stage that reads it. A stage is skipped only when its last run passed with the same input hash, its outputs still
 match their recorded hashes and no earlier stage has run since; a failure stops the run.
+
+With no recording id (an ingest), declare the file being ingested as the stage's first input: its hash is the event's
+input hash, which is None if there is no such file. The catalogue records output paths relative to its own folder, and
+only the file name for an output outside it.

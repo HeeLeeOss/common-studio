@@ -3,14 +3,18 @@
 A stage is skipped when all of these hold, otherwise it runs:
 
 * its last execution for this recording passed with the same input hash;
-* its declared outputs are the recorded ones and every file still has its recorded hash;
+* every declared output is the recorded one and its file still has its recorded hash;
 * no stage registered before it has run since that execution. So a re-run invalidates everything after it, also when
   the run that caused it stopped part way.
 
 The input hash covers the contents of the declared input files (an upstream output is declared as an input of the
 stage that reads it), the score hash, the waivers, the stage's configuration, seed and asset hashes, and the project
-version. A run with no recording id (an ingest) records the hash of the input file itself in its event when the
-stage has exactly one, and keeps the full hash for the skip decision.
+version.
+
+A run with no recording id (an ingest) works on a file that has no id yet, so its event names that file instead: the
+event's input hash is the hash of the stage's **first declared input**, whatever else the stage declares (evidence,
+settings). When there is no such file to hash, the event's input hash is None; a combined hash is never recorded in
+its place. The full hash is still kept for the skip decision.
 """
 
 from __future__ import annotations
@@ -108,7 +112,11 @@ class StageRunner:
     def register(self, name: str, func: Callable[[StageContext], object], inputs: Iterable[PathLike] = (),
                  outputs: Iterable[PathLike] = (), config: Optional[Mapping[str, Any]] = None,
                  seed: Optional[int] = None, assets: Optional[Mapping[str, str]] = None) -> None:
-        """Add a stage. ``config`` is a JSON-able mapping and ``assets`` maps an asset's name to its sha256."""
+        """Add a stage. ``config`` is a JSON-able mapping and ``assets`` maps an asset's name to its sha256.
+
+        The order of ``inputs`` matters for a stage run with no recording id: the first one is the file being
+        ingested, and its hash is what the event records.
+        """
         if not isinstance(name, str) or not name:
             raise ValueError("a stage has a name")
         if any(stage.name == name for stage in self._stages):
@@ -161,9 +169,9 @@ class StageRunner:
                 upstream = last.id
                 continue
 
-            input_hash = state_hash
-            if recording_id is None and len(input_hashes) == 1 and input_hashes[0] is not None:
-                input_hash = input_hashes[0]
+            input_hash: Optional[str] = state_hash
+            if recording_id is None:
+                input_hash = input_hashes[0] if input_hashes else None
             ran.append(stage.name)
             try:
                 outputs = self._execute(stage, recording_id)
@@ -176,14 +184,12 @@ class StageRunner:
                 stage.name, recording_id, input_hash, PASSED, state_hash=state_hash, outputs=outputs).id
         return RunResult(True, None, tuple(ran), tuple(skipped))
 
-    @staticmethod
-    def _outputs_match(stage: _Stage, recorded: tuple[tuple[str, str], ...]) -> bool:
-        return [path for path, _ in recorded] == [_absolute(p) for p in stage.outputs] and all(
-            _file_hash(Path(path)) == digest for path, digest in recorded)
+    def _outputs_match(self, stage: _Stage, recorded: tuple[tuple[str, str], ...]) -> bool:
+        return [name for name, _ in recorded] == [self.catalog.recorded_path(p) for p in stage.outputs] and all(
+            _file_hash(path) == digest for path, (_, digest) in zip(stage.outputs, recorded))
 
-    @staticmethod
-    def _execute(stage: _Stage, recording_id: Optional[str]) -> list[tuple[str, str]]:
-        """Call the stage and return the (path, sha256) of each declared output."""
+    def _execute(self, stage: _Stage, recording_id: Optional[str]) -> list[tuple[str, str]]:
+        """Call the stage and return the (recorded path, sha256) of each declared output."""
         for path in stage.inputs:
             if not path.is_file():
                 raise FileNotFoundError(f"stage {stage.name!r}: input {path} is missing")
@@ -193,5 +199,5 @@ class StageRunner:
             digest = _file_hash(path)
             if digest is None:
                 raise FileNotFoundError(f"stage {stage.name!r}: output {path} was not written")
-            outputs.append((_absolute(path), digest))
+            outputs.append((self.catalog.recorded_path(path), digest))
         return outputs
