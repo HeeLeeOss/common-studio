@@ -38,9 +38,10 @@ Out of scope: arranger personas, tournament, style packs, venues, producer treat
 
 Medium. There is no personal data and no high-stakes advice, and the beneficiaries are the public. The project opts into `ai-full` at medium because every deliverable is code or one plain document with a deterministic test or a stated check, and no outside beneficiary depends on it yet. It sets no `expertReview`.
 
-- **Licence contamination** of a public-domain catalogue is the dominant risk, because it would destroy the catalogue's credibility. The licence audit script, the evidence gate and, from M4, the asset manifest loader refuse it. The audit reads a package's own metadata and does not see libraries bundled inside a wheel, so round 2 adds one runtime dependency only, `numpy`, pinned to the exact version whose wheels were read by hand (2.5.5), with the GCC runtime library as the one named exception. `scipy` and `soundfile` are not used. Changing the pin means reading the new wheel first.
+- **Licence contamination** of a public-domain catalogue is the dominant risk, because it would destroy the catalogue's credibility. The licence audit script, the evidence gate and, from M4, the asset manifest loader refuse it. The audit reads a package's own metadata and does not see libraries bundled inside a wheel, so round 2 adds no runtime dependency: `pyproject.toml` keeps `dependencies = []`, and the audio work is written new in pure standard-library Python. Adding a dependency later means a plan change, and reading its wheel by hand first.
 - **Copying from the owner's private reference pipeline**, which carries no licence and vendors GPL, LGPL and CC-BY assets, is the second risk. The written clean-room rule applies to every task, and a named clean-room reviewer, a person and not an agent, records a review of every file a milestone added or changed before that milestone ships: M4, M5 and M6 each have their own.
 - **Claims of reproducibility that do not hold on another machine.** Byte-identical re-rendering is promised only within the recorded environment. Elsewhere re-verification reports the re-render as not run and names the difference.
+- **Pure Python is slow, and a whole piece has not been timed.** In a feasibility trial on one Windows machine with Python 3.13, the milestone 5 kernels that were compared (synthesis, reverb and the stem mix) ran 11 to 61 times slower than `numpy`, though still faster than real time. A 4-minute, 8-part piece is estimated from those kernels, not measured, at about 5 minutes, verification's re-render included. Not measured: Linux or the CI runner, Python 3.11 or 3.12, a limiter, stereo width, and a whole piece. If a whole-piece render or the CI time proves unworkable, `numpy` returns for M5 by a further plan change.
 
 ## Approach
 
@@ -54,13 +55,13 @@ Tasks cannot declare dependencies on each other, and a later milestone is held u
 - The performance model: the configuration (melody part, tempo, tonic, seed), the performed notes, the fixed order in which effects apply, a Standard MIDI File writer, and the first effects, which are swing, groove and accent with the melody exemption. M5's effects and renderers build on it without changing it.
 - Tuning systems, as frequencies computed from their definitions.
 - The asset manifest and its loader.
-- The loudness and true-peak meter. This task also adds `numpy`, raises the minimum Python version from 3.11 to 3.12, which that `numpy` version needs, and adds the function that returns the environment record, so that the synthesiser, the verifier and the certificate of M5 can each use it. AC-21, which covers the record's fields, is evidenced in M5.
+- The loudness and true-peak meter, written new in pure standard-library Python. It adds no dependency, and the minimum Python version stays 3.11. This task also adds the function that returns the environment record, so that the synthesiser, the verifier and the certificate of M5 can each use it. AC-21, which covers the record's fields, is evidenced in M5.
 
 **M5, the stages as library code.** Each piece needs only M1 to M4.
 
 - Rubato and ensemble desync; fills and chord roll; player traits. Each effect is its own module with its own parameters and named maxima.
-- The built-in synthesiser, and the optional FluidSynth backend, tested with a stub program.
-- Mixing: gains, EQ, ducking, width and convolution reverb, with a fixture impulse response authored for the project.
+- The built-in synthesiser, in pure standard-library Python like the rest of the audio work, and the optional FluidSynth backend, tested with a stub program.
+- Mixing: gains, EQ, ducking, width and convolution reverb (with the project's own FFT, written new), with a fixture impulse response authored for the project.
 - Mastering, tested on a fixture mix generated in the test code.
 - Post-master verification. It takes the render function as an argument, so it is tested here with a small stand-in renderer and meets the real one in M6.
 - The certificate writer together with the credential and path scanner it runs.
