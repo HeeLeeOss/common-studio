@@ -55,3 +55,25 @@ This file is written by the Hee-Lee Oss host each time a milestone of this proje
 - Licence: Unlicense; notices: `NOTICE.md` (sha256 `e2a06575a82b4fab328255f6f3a0fbf6665b97566e3dea7ad828003d6b37df9a`)
 - Delivery: deployment-url
 - This work was AI-assisted.
+
+## M4: `Foundations for sound: catalogue, runner, performance model, tuning, asset manifest and loudness meter`
+
+- Shipped commit: `c00763d20718694bc2c7202f729edf92f27dd307`
+- Recipe: github-release
+- Published at: `https://github.com/HeeLeeOss/common-studio/releases/tag/shipped-m4`
+- Identifier: `shipped-m4`, seen to resolve when its bytes were fetched back from `https://github.com/HeeLeeOss/common-studio/releases/download/shipped-m4/common-studio-m4.tar` at 2026-12-25T15:49:00.728Z
+- Plan digest: `06eeaedb7fe831432c11079797764590fb579d12cc42c42a5795836ffe90bcea`
+- Files: 51; archive sha256 `b8c14c0ae1df581affe889473b9eee06b8a4067c5e33ff07185c7186d2cac444`
+- Re-verification: none (bytes match), `evaluations/M4.shipped.json` (sha256 `bec7f7393b5c900d4a07925432cd4fe74002be71dfd9859331ca6f739dd178e0`)
+- Milestone record: covered, `milestones/M4.json` (sha256 `7153aa4b6b1c575d7cae09609db38d35c594118755a08fdba0fbe2d3766cf116`)
+- Task `common-studio-catalog-015`: evaluation at the commit none; receipt run `8cbf99d24c900a1e` (sha256 `b0031a6153e535f1c41638e51608c52ffe4c3df2ce0f3c6a68e28dde010fa431`)
+- Task `common-studio-loudness-019`: evaluation at the commit none; receipt run `fb8a1798d37c526e` (sha256 `3a3bc278c67da9d662e91e7aa5e0952e3a4f8410eb5969c408606e733c63aa80`)
+- Task `common-studio-manifest-018`: evaluation at the commit none; receipt run `a35dba04b455e617` (sha256 `90f46ee2d23a4cde7b927de213e5b9bce864c36b563c1e101ed34e0e2360785b`)
+- Task `common-studio-performance-016`: evaluation at the commit none; receipt run `69ca9f6aad5fd0eb` (sha256 `4bd37171526ce7289745de6c7e9e3528b5eaf364bc7c3d8cecd6c515c2ea4e71`)
+- Task `common-studio-review-020`: evaluation at the commit none; receipt run `e7cfbf25a64bb650` (sha256 `bc3dad48a448558f22f41c94a081e63c11d75ec975035f870627de3f43f84a12`)
+- Task `common-studio-tuning-017`: evaluation at the commit none; receipt run `474025e9771825a9` (sha256 `d25a50b4c4c0015fa23ae054f3406ed9082e509c13e8d445396ecae2a06aafcb`)
+- Changed since the coverage read, accepted by a person: none
+- Approved by `jdev1977` at 2026-12-25T15:48:50.669Z, typing the plan digest
+- Licence: Unlicense; notices: `NOTICE.md` (sha256 `649ccf6f6bbfa24ffccacbb7c4f109f0b28692307ad1e0af715e033bf775673b`)
+- Delivery: deployment-url
+- This work was AI-assisted.
