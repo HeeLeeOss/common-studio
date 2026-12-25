@@ -1,14 +1,17 @@
-"""Cases beside the main ones for the reverb: the FFT against its definition, long blocks, silence and stereo."""
+"""Cases beside the main ones for the reverb: the FFT against its definition, long blocks, silence and stereo, sample
+rates, levels that would overflow, and the fixture's bytes."""
 
 import cmath
 import hashlib
 import json
 import math
 import random
+import subprocess
+from pathlib import Path
 
 import pytest
 
-from common_studio.mix.reverb import ReverbConfig, _fft, _twiddles, apply_reverb
+from common_studio.mix.reverb import MAX_RESPONSE_SAMPLE, ReverbConfig, _fft, _twiddles, apply_reverb
 
 WET = ReverbConfig(1)
 
@@ -60,3 +63,58 @@ def test_comments_and_blank_lines_are_not_samples(tmp_path):
     entries[0]["sha256"] = hashlib.sha256(data).hexdigest()
     manifest.write_text(json.dumps(entries), encoding="utf-8")
     assert apply_reverb([[1.0]], manifest, "room.txt", WET)[0] == pytest.approx([1.0, 0.5])
+
+
+def listed(folder, data):
+    """A manifest listing a response file that holds exactly ``data``."""
+    manifest = room(folder, [])
+    (folder / "room.txt").write_bytes(data)
+    entries = json.loads(manifest.read_text(encoding="utf-8"))
+    entries[0]["sha256"] = hashlib.sha256(data).hexdigest()
+    manifest.write_text(json.dumps(entries), encoding="utf-8")
+    return manifest
+
+
+@pytest.mark.parametrize("declared", ["44100", "96000", "48 kHz", ""])
+def test_a_response_that_says_another_sample_rate_is_refused(tmp_path, declared):
+    manifest = listed(tmp_path, f"# sample_rate: {declared}\n1.0\n".encode())
+    with pytest.raises(ValueError, match="sample rate"):
+        apply_reverb([[1.0]], manifest, "room.txt", WET)
+
+
+def test_a_response_that_says_48_khz_is_accepted(tmp_path):
+    manifest = listed(tmp_path, b"#Sample_Rate : 48000\n1.0\n")
+    assert apply_reverb([[1.0]], manifest, "room.txt", WET) == [[pytest.approx(1.0)]]
+
+
+def test_the_fixture_says_its_sample_rate():
+    fixture = Path(__file__).parent / "fixtures" / "assets" / "small-hall.txt"
+    assert "# sample_rate: 48000" in fixture.read_text(encoding="ascii").splitlines()
+
+
+@pytest.mark.parametrize("sample", [MAX_RESPONSE_SAMPLE * 1.001, -1e308])
+def test_a_response_sample_too_large_to_be_real_is_refused(tmp_path, sample):
+    with pytest.raises(ValueError, match="from -16 to 16"):
+        apply_reverb([[1.0]], room(tmp_path, [1.0, sample]), "room.txt", WET)
+
+
+def test_the_largest_response_sample_is_accepted(tmp_path):
+    out = apply_reverb([[0.5]], room(tmp_path, [MAX_RESPONSE_SAMPLE]), "room.txt", WET)
+    assert out == [[pytest.approx(0.5 * MAX_RESPONSE_SAMPLE)]]
+
+
+@pytest.mark.parametrize("mix", [0.5, 1])
+def test_a_signal_whose_reverb_would_overflow_is_refused_not_returned_as_infinity(tmp_path, mix):
+    manifest = room(tmp_path, [16.0, 16.0])
+    with pytest.raises(ValueError, match="not be finite"):
+        apply_reverb([[1e308, 1e308]], manifest, "room.txt", ReverbConfig(mix))
+
+
+def test_git_never_converts_the_line_endings_of_the_fixture():
+    # Its sha256 is of exact bytes, so a CRLF checkout must not rewrite it.
+    root = Path(__file__).resolve().parents[1]
+    said = subprocess.run(
+        ["git", "check-attr", "text", "--", "tests/fixtures/assets/small-hall.txt"],
+        cwd=root, capture_output=True, text=True, check=True,
+    ).stdout
+    assert said.strip().endswith("text: unset")

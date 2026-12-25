@@ -1,6 +1,7 @@
 # Authored for Common Studio as a test fixture. Dedicated under CC0-1.0.
 # A made-up small hall, 30 ms at 48 kHz: a few early reflections and a sparse dying tail.
 # One sample value per line.
+# sample_rate: 48000
 0.700000
 0
 0
