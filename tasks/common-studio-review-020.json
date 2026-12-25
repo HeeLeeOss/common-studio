@@ -15,7 +15,7 @@
   "urgent": false,
   "deliverable": "document",
   "tokenEstimate": "small",
-  "status": "open",
+  "status": "done",
   "performedBy": "person",
   "after": [
     "common-studio-catalog-015",
