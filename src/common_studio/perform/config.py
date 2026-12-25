@@ -25,8 +25,10 @@ The effects added that way, each described with its maximum in its own module:
 * ``effects.desync.spread_ms``: see ``common_studio.perform.desync`` (``MAX_DESYNC_MS``).
 * ``effects.fills.notes``: see ``common_studio.perform.fills`` (``MAX_FILL_NOTES``).
 * ``effects.chord_roll.spread``: see ``common_studio.perform.chord_roll`` (``MAX_ROLL_SPREAD``).
+* ``effects.traits.<part>``: see ``common_studio.perform.traits`` (``MAX_PUSH`` and the other maxima there).
 
-Both default to 0, which changes nothing, and both follow ``melody_exempt``.
+Each is neutral by default, which changes nothing. Desync, fills and chord roll follow ``melody_exempt``; rubato moves
+every part, the melody too, and traits apply to each part named, the melody too.
 
 Anything wrong, including an unknown key, is refused with ``ValueError``. Whether ``melody`` names a part of the
 arrangement is checked by ``perform``, which is the first place both are known.

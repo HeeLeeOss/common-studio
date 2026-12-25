@@ -9,7 +9,7 @@ The slots apply in this order (``PIPELINE``):
 5. ``desync``: parts start a little apart (``desync`` module).
 6. ``fills``: added notes where a part rests (``fills`` module).
 7. ``chord_roll``: chords roll from the lowest note up (``chord_roll`` module).
-8. ``traits``: player traits. Not yet added.
+8. ``traits``: each player's own timing, length and loudness (``traits`` module).
 
 A slot that is not yet added changes nothing, and refuses parameters given for it under ``effects`` rather than
 ignoring them. To add an effect, write its module and replace its own entry in ``SLOTS``; its parameters are read from
@@ -35,6 +35,7 @@ from .groove import groove
 from .model import Performance, PerformedNote, PerformedPart
 from .rubato import rubato
 from .swing import swing
+from .traits import traits
 
 Effect = Callable[[Performance, PerformanceConfig], Performance]
 
@@ -61,6 +62,7 @@ SLOTS: dict[str, Effect] = {
     "desync": desync,
     "fills": fills,
     "chord_roll": chord_roll,
+    "traits": traits,
 }
 
 
