@@ -9,7 +9,7 @@ key                meaning                                                      
 ``tempo``          base tempo in beats per minute, ``MIN_TEMPO`` to ``MAX_TEMPO``                required
 ``tonic``          MIDI note number of the tonic, as in ``common_studio.tuning``                 required
 ``seed``           whole number, 0 to ``MAX_SEED``, for effects that use randomness              0
-``melody_exempt``  whether swing, groove and accent leave the melody part alone                  true
+``melody_exempt``  whether swing, groove, accent, fills and chord roll leave the melody alone    true
 ``swing``          amount from 0 (none) to 1                                                     0
 ``groove``         amount from 0 (none) to 1                                                     0
 ``accent``         amount from 0 (none) to 1                                                     0
@@ -18,6 +18,13 @@ key                meaning                                                      
 
 ``effects`` lets a later effect module take its own parameters without any change here. This module checks only that
 each key is a later slot and that the values are plain JSON data; the effect checks its own names and maxima.
+
+The effects added that way, each described with its maximum in its own module:
+
+* ``effects.fills.notes``: see ``common_studio.perform.fills`` (``MAX_FILL_NOTES``).
+* ``effects.chord_roll.spread``: see ``common_studio.perform.chord_roll`` (``MAX_ROLL_SPREAD``).
+
+Both default to 0, which changes nothing, and both follow ``melody_exempt``.
 
 Anything wrong, including an unknown key, is refused with ``ValueError``. Whether ``melody`` names a part of the
 arrangement is checked by ``perform``, which is the first place both are known.

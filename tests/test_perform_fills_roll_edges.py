@@ -4,6 +4,7 @@ import random
 from fractions import Fraction
 
 from common_studio import Arrangement, BeatGrid, Note, Part
+from common_studio.checks import check_harmony_clash
 from common_studio.perform import PerformanceConfig, perform
 from common_studio.perform.chord_roll import MAX_ROLL_SPREAD
 from common_studio.perform.fills import MAX_FILL_NOTES
@@ -92,3 +93,53 @@ def test_a_short_chord_rolls_within_its_length_and_keeps_its_end():
     notes = played([Part("tune", (Note(0, 72, 1, 80),)), keys], ROLL)["keys"]
     assert all(n.beat + n.duration == short for n in notes)
     assert sorted((n.pitch, n.beat) for n in notes) == [(60, 0), (64, short / 2), (64, short / 2)]
+
+
+def test_the_delivered_checker_passes_filled_scores_that_could_easily_clash():
+    """Each bar takes its own transposition of a chord with no semitone in it, so the score is clean as written, while
+    a part's pitches from other bars would often clash with what the others are holding now."""
+    added = 0
+    for case in range(60):
+        rng = random.Random(case)
+        notes = {"tune": [], "alto": [], "bass": []}
+        for bar in range(8):
+            shift = rng.randrange(12)
+            for name, low in (("tune", 72), ("alto", 60), ("bass", 48)):
+                pitch = low + shift + rng.choice((0, 2, 4, 7, 9))
+                length = 4 if name == "tune" else rng.choice((1, 2))
+                notes[name].append(Note(bar * 4, pitch, length, 70))
+        parts = [Part(name, tuple(held)) for name, held in notes.items()]
+        assert check_harmony_clash(Arrangement("fixture-edges", "plain", tuple(parts))).passed
+        filled = played(parts, FILL, seed=case)
+        added += sum(note.written is None for part in filled.values() for note in part)
+        score = Arrangement(
+            "fixture-edges", "plain",
+            tuple(Part(name, tuple(Note(n.beat, n.pitch, n.duration, n.velocity) for n in part))
+                  for name, part in filled.items()),
+        )
+        assert check_harmony_clash(score).passed, case
+    assert added > 500  # most bars have room, and a pitch that fits
+
+
+def test_both_effects_at_neutral_together_change_nothing():
+    parts = [Part("tune", (Note(0, 72, 4, 80),)), Part("keys", (Note(0, 60, 2, 70), Note(0, 64, 2, 70)))]
+    neutral = {"fills": {"notes": 0}, "chord_roll": {"spread": 0}}
+    for settings in ({}, {"melody_exempt": False, "swing": 1, "groove": 1, "accent": 1}):
+        assert played(parts, neutral, **settings) == played(parts, {}, **settings)
+
+
+def test_swing_and_groove_do_not_push_a_note_over_a_bar_line_into_a_bar_the_part_sits_out():
+    for per_bar in range(2, 8):
+        # The part plays right up to the first bar line, sits out the second bar and returns in the third.
+        keys = tuple(Note(Fraction(i, 2), 60, Fraction(1, 2), 70) for i in range(per_bar * 2))
+        keys += (Note(per_bar * 2, 64, 1, 70),)
+        score = Arrangement(
+            "fixture-edges", "plain",
+            (Part("tune", (Note(0, 72, per_bar * 3, 80),)), Part("keys", keys)), BeatGrid(per_bar, 2),
+        )
+        config = PerformanceConfig.from_dict(
+            {"melody": "tune", "tempo": 90, "tonic": 60, "swing": 1, "groove": 1, "effects": FILL}
+        )
+        notes = next(p for p in perform(score, config).parts if p.name == "keys").notes
+        assert max(n.beat + n.duration for n in notes if n.written is not None and n.written < per_bar) == per_bar
+        assert not [n for n in notes if n.written is None and per_bar <= n.beat < per_bar * 2]
