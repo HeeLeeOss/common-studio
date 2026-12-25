@@ -63,6 +63,16 @@ with a FluidSynth you have installed yourself; the project does not ship or inst
 `soundfont` must be listed in the asset manifest. Without the program nothing is rendered and the result's `skipped`
 says why. These stems do not carry the configured tuning or a choice of instrument per part; the module says more.
 
+## Mastering
+
+```python
+result = master([left, right], MasterConfig.from_dict({"target_lufs": -16, "ceiling_dbtp": -1}))
+```
+
+`common_studio.master` amplifies and limits a 48 kHz mix towards the loudness target while keeping its true peak at or
+below the ceiling, both measured by `common_studio.audio`. Check `result.passed`: a target that cannot be reached is not
+an error, and `result.message` gives what was measured instead.
+
 ## Ingest and the licence-evidence gate
 
 `common_studio.ingest` reads ABC (`parse_abc`), uncompressed partwise MusicXML (`parse_musicxml`), Standard MIDI
