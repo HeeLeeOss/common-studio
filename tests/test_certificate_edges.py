@@ -1,7 +1,7 @@
 """The certificate beside the main cases. Credentials here are made up and put together from pieces."""
 
 import json
-import os
+from pathlib import Path
 
 import pytest
 
@@ -80,16 +80,24 @@ def test_a_release_that_cannot_be_cleared_is_refused(tmp_path, change):
     assert not (tmp_path / "release" / "provenance.json").exists()
 
 
-def test_a_link_that_leads_out_of_the_release_is_refused(tmp_path):
+@pytest.mark.parametrize("which", ["master", "midi"])
+def test_a_file_that_is_really_somewhere_else_is_refused(tmp_path, monkeypatch, which):
+    """A link inside the release that leads out of it. What ``resolve`` answers for a link is stood in for here, so
+    that the test runs the same where links may not be made."""
     arguments = release(tmp_path)
-    (tmp_path / "outside.wav").write_bytes(b"elsewhere")
-    link = tmp_path / "release" / "link.wav"
-    try:
-        os.symlink(tmp_path / "outside.wav", link)
-    except OSError:
-        pytest.skip("this system does not allow symbolic links")
+    outside = tmp_path / "outside.bin"
+    outside.write_bytes(b"elsewhere")
+    inside = tmp_path / "release" / "link.bin"
+    inside.write_bytes(b"looks like a release file")
+    real = Path.resolve
+
+    def resolve(path, strict=False):
+        return real(outside if path == inside else path, strict)
+
+    monkeypatch.setattr(Path, "resolve", resolve)
     with pytest.raises(CertificateRefused):
-        write_certificate(tmp_path / "release", **{**arguments, "master": link})
+        write_certificate(tmp_path / "release", **{**arguments, which: inside})
+    assert not (tmp_path / "release" / "provenance.json").exists()
 
 
 def test_the_same_release_gives_the_same_bytes_and_no_stray_files(tmp_path):
