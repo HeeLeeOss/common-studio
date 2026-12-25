@@ -4,7 +4,9 @@ The mix is amplified and, where the gain would take a peak over the ceiling, lim
 loudness away, so the gain is searched for: each try is measured with the delivered meter. Gain alone is searched too,
 because at a very low level the meter's absolute gate drops quiet passages and the reading no longer follows the gain
 decibel for decibel. The gain stops at the point where the limiter would have to take ``MAX_LIMITING_DB`` off the
-highest peak; a target that needs more is reported as not reached.
+highest peak, counted from the level the limiter aims at, which is a little under the ceiling, and by its own estimate
+of the peaks. A target that needs more is reported as not reached. Turning the whole signal down is not limiting and is
+not counted.
 
 ``MasterResult.passed`` is true only when the delivered meter reads the master within ``TOLERANCE_LU`` of the target
 and at or below the ceiling. The master is kept at or below the ceiling also when the target is not reached. When it is
@@ -103,11 +105,13 @@ def _bring_to(
         if not plain.at_highest:
             return plain.channels, plain.loudness, true_peak(plain.channels), False
     envelope = peak_envelope(mix)
+    highest_peak = 20.0 * math.log10(max(envelope))  # not silent: the mix has a loudness
     ceiling = config.ceiling_dbtp - _MARGIN_DB
     for _ in range(_MAX_CORRECTIONS):
         found = _search(
             lambda gain: limit(mix, envelope, _amplitude(gain), _amplitude(ceiling)),
-            start, headroom + MAX_LIMITING_DB, target,
+            # Measured from where the limiter aims now, so a lower aim cannot make it take more than the maximum.
+            start, ceiling - highest_peak + MAX_LIMITING_DB, target,
         )
         measured_peak = true_peak(found.channels)
         excess = measured_peak - config.ceiling_dbtp

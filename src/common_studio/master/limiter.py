@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 from collections import deque
 from collections.abc import Sequence
-from itertools import accumulate
+from itertools import accumulate, chain, islice, repeat
 from operator import mul
 
 from ..audio import SAMPLE_RATE
@@ -36,6 +36,22 @@ def _taps(fraction: float) -> tuple[float, ...]:
 _PHASES = tuple(_taps(k / 4) for k in (1, 2, 3))
 
 
+def _between(padded: Sequence[float], length: int, taps: Sequence[float]) -> list[float]:
+    """The magnitude of one interpolated point after each of ``length`` samples.
+
+    The 16 products are written out: on a whole piece this is where much of mastering's time goes, and a loop or
+    ``sum(map(mul, ...))`` over each window takes markedly longer.
+    """
+    a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p = taps
+    return [
+        abs(a * s0 + b * s1 + c * s2 + d * s3 + e * s4 + f * s5 + g * s6 + h * s7
+            + i * s8 + j * s9 + k * s10 + l * s11 + m * s12 + n * s13 + o * s14 + p * s15)
+        for s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15
+        # Views, not slices: sixteen copies of a whole piece would take gigabytes.
+        in zip(*(islice(padded, offset, offset + length) for offset in range(2 * _HALF)))
+    ]
+
+
 def peak_envelope(channels: Sequence[Sequence[float]]) -> list[float]:
     """For each sample, the highest magnitude of any channel at it or up to one sample to either side of it."""
     length = len(channels[0])
@@ -43,10 +59,7 @@ def peak_envelope(channels: Sequence[Sequence[float]]) -> list[float]:
     for channel in channels:
         padded = [0.0] * (_HALF - 1) + list(channel) + [0.0] * _HALF
         # between[i] is the highest interpolated magnitude between samples i - 1 and i.
-        between = [0.0] * (length + 1)
-        for i in range(length):
-            window = padded[i:i + 2 * _HALF]
-            between[i + 1] = max(abs(sum(map(mul, taps, window))) for taps in _PHASES)
+        between = [0.0, *map(max, *(_between(padded, length, taps) for taps in _PHASES))]
         envelope = list(map(max, envelope, map(abs, channel), between, between[1:]))
     return envelope
 
@@ -64,6 +77,7 @@ def _gain_curve(envelope: Sequence[float], ceiling: float) -> list[float]:
         if ahead[0] >= i + LOOKAHEAD:
             ahead.popleft()
         hold[i] = need[ahead[0]]
+    del need  # each of these lists is as long as the piece, so none is kept longer than it is used
 
     release = 1.0 - math.exp(-1.0 / (RELEASE_SECONDS * SAMPLE_RATE))
     gain = hold[0]
@@ -71,11 +85,14 @@ def _gain_curve(envelope: Sequence[float], ceiling: float) -> list[float]:
     for limit in hold:
         gain = min(limit, gain + (1.0 - gain) * release)
         released.append(gain)
+    del hold
 
     # A moving average turns each step down into a ramp. Every value averaged for a sample already allows for it,
     # so the average does too.
-    totals = list(accumulate([released[0]] * LOOKAHEAD + released, initial=0.0))
-    return [(totals[i + LOOKAHEAD + 1] - totals[i + 1]) / LOOKAHEAD for i in range(len(released))]
+    length = len(released)
+    totals = list(accumulate(chain(repeat(released[0], LOOKAHEAD), released), initial=0.0))
+    del released
+    return [(totals[i + LOOKAHEAD + 1] - totals[i + 1]) / LOOKAHEAD for i in range(length)]
 
 
 def limit(

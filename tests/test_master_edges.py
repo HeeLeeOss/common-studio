@@ -139,3 +139,25 @@ def test_the_ceiling_holds_even_if_the_limiter_does_not_limit_at_all(monkeypatch
     assert true_peak(result.channels) <= -2
     assert result.true_peak == pytest.approx(true_peak(result.channels), abs=1e-9)
     assert result.loudness == pytest.approx(integrated_loudness(result.channels), abs=1e-9)
+
+
+@pytest.mark.parametrize("blind", [False, True], ids=["first-aim", "after-the-aim-is-lowered"])
+def test_the_limiter_never_takes_more_than_the_maximum_off_the_highest_peak(monkeypatch, blind):
+    taken = []  # dB off the highest peak, for every try
+
+    def spy(channels, envelope, drive, ceiling):
+        taken.append(20 * math.log10(max(envelope) * drive / ceiling))
+        return limit(channels, envelope, drive, ceiling)
+
+    if blind:  # makes the first try exceed the ceiling, so that the limiter is sent lower
+        monkeypatch.setattr(
+            mastering, "peak_envelope", lambda channels: [max(map(abs, frame)) for frame in zip(*channels)]
+        )
+    monkeypatch.setattr(mastering, "limit", spy)
+    monkeypatch.setattr(mastering, "MAX_LIMITING_DB", 3.0)
+    result = master([hits()], config(-10, -2))
+    assert result.passed is False
+    assert "3 dB" in result.message
+    assert max(taken) == pytest.approx(3.0, abs=1e-9)
+    if blind:
+        assert len(taken) > 1
