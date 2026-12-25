@@ -4,7 +4,6 @@ import random
 from fractions import Fraction
 
 from common_studio import Arrangement, BeatGrid, Note, Part
-from common_studio.checks import check_harmony_clash
 from common_studio.perform import PerformanceConfig, perform
 from common_studio.perform.chord_roll import MAX_ROLL_SPREAD
 from common_studio.perform.fills import MAX_FILL_NOTES
@@ -41,16 +40,26 @@ def test_the_order_parts_and_notes_are_listed_in_makes_no_difference():
     assert {name: set(notes) for name, notes in one.items()} == {name: set(notes) for name, notes in two.items()}
 
 
-def test_fills_add_no_clash_on_many_made_up_arrangements():
-    def clashes(parts):
-        score = Arrangement(
-            "fixture-edges", "plain",
-            tuple(Part(name, tuple(Note(n.beat, n.pitch, n.duration, n.velocity) for n in notes))
-                  for name, notes in parts.items()),
-        )
-        return set(check_harmony_clash(score).findings)
+def clashing_fill_notes(parts):
+    """Every (added note, other part's note) pair that sounds together a semitone apart, in any octave.
 
+    The checker keeps one finding per bar and pair of parts, so a clash a fill added could hide behind a written one.
+    This looks at each pair of notes instead.
+    """
+    return [
+        (name, fill, other_name, other)
+        for name, notes in parts.items()
+        for fill in notes if fill.written is None
+        for other_name, others in parts.items() if other_name != name
+        for other in others
+        if abs(fill.pitch - other.pitch) % 12 in (1, 11)
+        and max(fill.beat, other.beat) < min(fill.beat + fill.duration, other.beat + other.duration)
+    ]
+
+
+def test_no_added_note_clashes_even_where_the_score_already_does():
     half = Fraction(1, 2)
+    added = 0
     for case in range(60):
         rng = random.Random(case)
         parts = [
@@ -60,8 +69,21 @@ def test_fills_add_no_clash_on_many_made_up_arrangements():
             ))
             for name in ("tune", "alto", "tenor", "bass")
         ]
-        settings = {"melody_exempt": False, "seed": case, "swing": 1, "groove": 1}
-        assert not clashes(played(parts, FILL, **settings)) - clashes(played(parts, {}, **settings))
+        filled = played(parts, FILL, melody_exempt=False, seed=case, swing=1, groove=1)
+        added += sum(note.written is None for notes in filled.values() for note in notes)
+        assert not clashing_fill_notes(filled)
+    assert added > 100  # the made-up parts do leave room for fills
+
+
+def test_single_notes_are_not_moved_in_any_part_the_roll_reaches():
+    tune = Part("tune", (Note(0, 72, 1, 80), Note(1, 74, 1, 80)))
+    line = Part("line", (Note(0, 55, 2, 70), Note(2, 57, 1, 70), Note(3, 59, 1, 70)))
+    keys = Part("keys", (Note(0, 60, 2, 70), Note(0, 64, 2, 70)))
+    plain = played([tune, line, keys], {}, melody_exempt=False)
+    rolled = played([tune, line, keys], ROLL, melody_exempt=False)
+    assert rolled["keys"] != plain["keys"]  # the roll did run
+    assert rolled["tune"] == plain["tune"]
+    assert rolled["line"] == plain["line"]
 
 
 def test_a_short_chord_rolls_within_its_length_and_keeps_its_end():
