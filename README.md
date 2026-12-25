@@ -49,6 +49,10 @@ write_midi(perform(arrangement, config), "take.mid")
 ```
 
 `swing`, `groove` and `accent` run from 0 to 1 and leave the melody part alone unless `melody_exempt` is false.
+Fills and chord roll take their parameters under `effects`, and are off by default:
+`"effects": {"fills": {"notes": 2}, "chord_roll": {"spread": 0.125}}`. `notes` is the most notes added to a part in one
+bar, up to `MAX_FILL_NOTES`; `spread` is how many beats a chord takes to roll, up to `MAX_ROLL_SPREAD`. `perform/fills.py`
+and `perform/chord_roll.py` say what each does.
 `config.canonical_json()` is the merged configuration for hashing. The settings are listed in `perform/config.py`, and
 the fixed effect order, with a slot for each later effect, in `perform/pipeline.py`.
 
