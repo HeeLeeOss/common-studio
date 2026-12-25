@@ -70,6 +70,11 @@ and stereo width (`apply_width`). Each takes 48 kHz channels and a configuration
 `GainConfig.from_dict({"gain_db": -3})`, and returns new lists. Each module states its formula, units and ranges.
 None of them clips.
 
+## Reverb
+
+`common_studio.mix.reverb.apply_reverb(channels, manifest, impulse, ReverbConfig(mix))` convolves a 48 kHz signal with
+an impulse response listed in an asset manifest, and keeps the tail. The module gives the formula and the file format.
+
 ## Mastering
 
 ```python
