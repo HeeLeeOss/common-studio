@@ -11,7 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from common_studio.mix.reverb import MAX_RESPONSE_SAMPLE, ReverbConfig, _fft, _twiddles, apply_reverb
+from common_studio.mix import reverb
+from common_studio.mix.reverb import (
+    MAX_RESPONSE_SAMPLE, MAX_RESPONSE_SAMPLES, ReverbConfig, _fft, _twiddles, apply_reverb,
+)
 
 WET = ReverbConfig(1)
 
@@ -118,3 +121,40 @@ def test_git_never_converts_the_line_endings_of_the_fixture():
         cwd=root, capture_output=True, text=True, check=True,
     ).stdout
     assert said.strip().endswith("text: unset")
+
+
+@pytest.mark.parametrize("quiet", [0, 1], ids=["left-silent", "right-silent"])
+def test_a_silent_channel_beside_a_loud_one_stays_exactly_silent(tmp_path, quiet):
+    rng = random.Random(4)
+    manifest = room(tmp_path, [rng.uniform(-0.5, 0.5) for _ in range(700)])
+    loud = [rng.uniform(-1, 1) for _ in range(6000)]
+    channels = [loud, loud]
+    channels[quiet] = [0.0] * len(loud)
+    out = apply_reverb(channels, manifest, "room.txt", WET)
+    assert out[quiet] == [0.0] * (len(loud) + 699)
+    # The loud channel is what it would be alone, to the last bit.
+    assert out[1 - quiet] == apply_reverb([loud], manifest, "room.txt", WET)[0]
+
+
+def test_a_response_two_seconds_long_is_convolved_correctly(tmp_path):
+    echoes = {0: 1.0, 48_000: 0.5, 95_999: -0.25}
+    response = [echoes.get(n, 0.0) for n in range(96_000)]
+    (out,) = apply_reverb([[0.5, -0.5]], room(tmp_path, response), "room.txt", WET)
+    expected = [0.0] * 96_001
+    for at, level in echoes.items():
+        expected[at] += 0.5 * level
+        expected[at + 1] -= 0.5 * level
+    assert out == pytest.approx(expected, abs=1e-9)
+
+
+def test_the_length_limit_is_ten_seconds():
+    assert MAX_RESPONSE_SAMPLES == 10 * 48_000
+
+
+def test_a_response_over_the_length_limit_is_refused_and_one_at_it_is_not(tmp_path, monkeypatch):
+    # A small limit, so that the test need not transform ten seconds.
+    monkeypatch.setattr(reverb, "MAX_RESPONSE_SAMPLES", 100)
+    (out,) = apply_reverb([[1.0]], room(tmp_path, [0.5] * 100), "room.txt", WET)
+    assert len(out) == 100
+    with pytest.raises(ValueError, match="longer than 100 samples"):
+        apply_reverb([[1.0]], room(tmp_path, [0.5] * 101), "room.txt", WET)

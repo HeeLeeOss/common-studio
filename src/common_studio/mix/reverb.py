@@ -7,7 +7,8 @@
     y[n]   = (1 - mix) * x[n] + mix * wet[n]        for 0 <= n < len(x) + len(h) - 1
 
 So the result is ``len(h) - 1`` samples longer than the signal: the tail is kept, whatever ``mix`` is. Every channel is
-convolved on its own with the one impulse response. The response is not rescaled, so its own level sets how loud the
+convolved on its own with the one impulse response, so nothing of one channel, rounding error included, reaches
+another. The response is not rescaled, so its own level sets how loud the
 wet signal is, and nothing is clipped.
 
 **Parameter.** ``mix``, no unit: 0 is the dry signal only (nothing changes, apart from the silent tail), 1 the wet
@@ -15,7 +16,9 @@ signal only.
 
 **Impulse responses.** One enters only through the asset manifest (``common_studio.assets``), which refuses one whose
 licence or record does not meet the policy. The file is UTF-8 text: lines starting with ``#`` are comments, blank lines
-are ignored and every other line is one sample value, from ``-MAX_RESPONSE_SAMPLE`` to ``MAX_RESPONSE_SAMPLE``.
+are ignored and every other line is one sample value, from ``-MAX_RESPONSE_SAMPLE`` to ``MAX_RESPONSE_SAMPLE``. There
+are at most ``MAX_RESPONSE_SAMPLES`` of them (10 seconds), which bounds the size of the transforms and the memory they
+take.
 
 **Sample rate.** Everything here is 48 kHz. A file may say its rate with a comment line ``# sample_rate: 48000``, and one
 that says any other rate is refused. A file that says nothing is taken to be at 48 kHz. The signal is a list of samples
@@ -42,6 +45,7 @@ from ..assets import load_asset
 from ..audio.signal import SAMPLE_RATE, require_signal
 
 MAX_RESPONSE_SAMPLE = 16.0  # 24 dB over full scale: far above any real response, far below any overflow
+MAX_RESPONSE_SAMPLES = 10 * SAMPLE_RATE
 _SMALLEST_FFT = 1024
 _DECLARED_RATE = re.compile(r"#\s*sample_rate\s*:(.*)", re.IGNORECASE)
 
@@ -95,8 +99,7 @@ def _fft(values: list[complex], twiddles: Sequence[complex]) -> None:
 
 
 def _convolve(channels: Sequence[Sequence[float]], response: Sequence[float]) -> list[list[float]]:
-    """Each of one or two channels convolved with the response, by overlap-add."""
-    length = len(channels[0])
+    """Each channel convolved with the response, by overlap-add."""
     size = _SMALLEST_FFT
     while size < 2 * len(response):
         size *= 2
@@ -105,24 +108,25 @@ def _convolve(channels: Sequence[Sequence[float]], response: Sequence[float]) ->
     spectrum = [complex(value) for value in response] + [0j] * (size - len(response))
     _fft(spectrum, twiddles)
 
-    # The response is real, so two channels can share a transform: one as the real part, one as the imaginary.
-    left = channels[0]
-    right = channels[1] if len(channels) == 2 else [0.0] * length
-    out = [0j] * (length + len(response) - 1)
-    for start in range(0, length, block):
-        stop = min(start + block, length)
-        values = [complex(a, b) for a, b in zip(left[start:stop], right[start:stop])]
-        if not any(values):
-            continue  # silence adds nothing, and stays exactly silent
-        values += [0j] * (size - len(values))
-        _fft(values, twiddles)
-        # The inverse transform is the conjugate of the transform of the conjugate, divided by the size.
-        values = [(a * b).conjugate() for a, b in zip(values, spectrum)]
-        _fft(values, twiddles)
-        for i in range(stop - start + len(response) - 1):
-            out[start + i] += values[i].conjugate() / size
-    parts = [[value.real for value in out], [value.imag for value in out]]
-    return parts[: len(channels)]
+    # One transform per channel. Two real channels could share one, but each would then pick up the other's rounding
+    # error, and a silent channel beside a loud one would no longer be silent.
+    result = []
+    for channel in channels:
+        out = [0.0] * (len(channel) + len(response) - 1)
+        for start in range(0, len(channel), block):
+            part = channel[start:start + block]
+            if not any(part):
+                continue  # silence adds nothing, and stays exactly silent
+            values = [complex(value) for value in part] + [0j] * (size - len(part))
+            _fft(values, twiddles)
+            # The inverse transform is the conjugate of the transform of the conjugate, divided by the size. The result
+            # here is real, so the last conjugation changes nothing that is kept.
+            values = [(a * b).conjugate() for a, b in zip(values, spectrum)]
+            _fft(values, twiddles)
+            for i in range(len(part) + len(response) - 1):
+                out[start + i] += values[i].real / size
+        result.append(out)
+    return result
 
 
 def _response(data: bytes) -> list[float]:
@@ -137,6 +141,8 @@ def _response(data: bytes) -> list[float]:
         if not abs(value) <= MAX_RESPONSE_SAMPLE:  # NaN fails the comparison too
             raise ValueError(f"impulse response line {number}: a sample must be from -{MAX_RESPONSE_SAMPLE:g} "
                              f"to {MAX_RESPONSE_SAMPLE:g}")
+        if len(values) >= MAX_RESPONSE_SAMPLES:
+            raise ValueError(f"the impulse response is longer than {MAX_RESPONSE_SAMPLES} samples")
         values.append(value)
     if not values:
         raise ValueError("the impulse response holds no sample")
