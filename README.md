@@ -63,6 +63,13 @@ with a FluidSynth you have installed yourself; the project does not ship or inst
 `soundfont` must be listed in the asset manifest. Without the program nothing is rendered and the result's `skipped`
 says why. These stems do not carry the configured tuning or a choice of instrument per part; the module says more.
 
+## Mixing
+
+`common_studio.mix` has stem gain (`apply_gain`), a peaking EQ band (`apply_eq`), sidechain ducking (`apply_ducking`)
+and stereo width (`apply_width`). Each takes 48 kHz channels and a configuration, such as
+`GainConfig.from_dict({"gain_db": -3})`, and returns new lists. Each module states its formula, units and ranges.
+None of them clips.
+
 ## Mastering
 
 ```python
