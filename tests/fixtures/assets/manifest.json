@@ -22,5 +22,13 @@
     "licence": "CC0-1.0",
     "checked_at": "2026-12-23",
     "checker": "jdev1977"
+  },
+  {
+    "path": "small-hall.txt",
+    "sha256": "04161c406a88b6372d200fcadf31f50661eb50136407080ac165781fe68681c3",
+    "source": "authored: written for the Common Studio repository as a test fixture",
+    "licence": "CC0-1.0",
+    "checked_at": "2026-12-25",
+    "checker": "jdev1977"
   }
 ]
