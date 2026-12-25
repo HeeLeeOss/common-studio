@@ -7,8 +7,8 @@ The slots apply in this order (``PIPELINE``):
 3. ``accent``: velocity follows the metre (``accent`` module).
 4. ``rubato``: tempo curve. Not yet added.
 5. ``desync``: ensemble desync. Not yet added.
-6. ``fills``: fills. Not yet added.
-7. ``chord_roll``: chord roll. Not yet added.
+6. ``fills``: added notes where a part rests (``fills`` module).
+7. ``chord_roll``: chords roll from the lowest note up (``chord_roll`` module).
 8. ``traits``: player traits. Not yet added.
 
 A slot that is not yet added changes nothing, and refuses parameters given for it under ``effects`` rather than
@@ -27,7 +27,9 @@ from typing import Callable
 
 from ..model import Arrangement
 from .accent import accent
+from .chord_roll import chord_roll
 from .config import LATER_SLOTS, PerformanceConfig
+from .fills import fills
 from .groove import groove
 from .model import Performance, PerformedNote, PerformedPart
 from .swing import swing
@@ -53,6 +55,8 @@ SLOTS: dict[str, Effect] = {
     "groove": groove,
     "accent": accent,
     **{name: _not_yet_added(name) for name in LATER_SLOTS},
+    "fills": fills,
+    "chord_roll": chord_roll,
 }
 
 
