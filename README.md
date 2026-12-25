@@ -52,6 +52,13 @@ write_midi(perform(arrangement, config), "take.mid")
 `config.canonical_json()` is the merged configuration for hashing. The settings are listed in `perform/config.py`, and
 the fixed effect order, with a slot for each later effect, in `perform/pipeline.py`.
 
+## Rendering with FluidSynth (optional)
+
+`common_studio.render.fluidsynth.render_stems(performance, manifest, soundfont, out_dir)` renders one WAV stem per part
+with a FluidSynth you have installed yourself; the project does not ship or install it, and CI does not use it.
+`soundfont` must be listed in the asset manifest. Without the program nothing is rendered and the result's `skipped`
+says why. These stems do not carry the configured tuning or a choice of instrument per part; the module says more.
+
 ## Ingest and the licence-evidence gate
 
 `common_studio.ingest` reads ABC (`parse_abc`), uncompressed partwise MusicXML (`parse_musicxml`), Standard MIDI
