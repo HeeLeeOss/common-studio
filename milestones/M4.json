@@ -1,0 +1,59 @@
+{
+  "v": 1,
+  "project": "common-studio",
+  "milestone": "M4",
+  "state": "spec-unverified",
+  "reads": [
+    {
+      "read": 1,
+      "runId": "c2d08e24bc90904a",
+      "at": "2026-12-25T14:08:27.292Z",
+      "sha256": "784065b0cf2a3688e7019311bfd6a5a1c9a67b594a9533544c6f1c6efcf8ec0e",
+      "prs": [
+        {
+          "number": 20,
+          "bodyOnly": false,
+          "cut": false
+        },
+        {
+          "number": 21,
+          "bodyOnly": false,
+          "cut": false
+        },
+        {
+          "number": 22,
+          "bodyOnly": false,
+          "cut": false
+        },
+        {
+          "number": 23,
+          "bodyOnly": false,
+          "cut": false
+        },
+        {
+          "number": 25,
+          "bodyOnly": false,
+          "cut": false
+        },
+        {
+          "number": 26,
+          "bodyOnly": false,
+          "cut": false
+        }
+      ],
+      "covered": [
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-16",
+        "AC-19",
+        "AC-20",
+        "AC-24"
+      ],
+      "uncovered": [],
+      "unverified": [
+        "AC-31"
+      ]
+    }
+  ]
+}
