@@ -9,7 +9,7 @@ key                meaning                                                      
 ``tempo``          base tempo in beats per minute, ``MIN_TEMPO`` to ``MAX_TEMPO``                required
 ``tonic``          MIDI note number of the tonic, as in ``common_studio.tuning``                 required
 ``seed``           whole number, 0 to ``MAX_SEED``, for effects that use randomness              0
-``melody_exempt``  whether swing, groove, accent, fills and chord roll leave the melody alone    true
+``melody_exempt``  whether swing, groove, accent, desync, fills and chord roll skip the melody   true
 ``swing``          amount from 0 (none) to 1                                                     0
 ``groove``         amount from 0 (none) to 1                                                     0
 ``accent``         amount from 0 (none) to 1                                                     0
@@ -21,6 +21,8 @@ each key is a later slot and that the values are plain JSON data; the effect che
 
 The effects added that way, each described with its maximum in its own module:
 
+* ``effects.rubato.sway``: see ``common_studio.perform.rubato`` (``MAX_RUBATO_SWAY``).
+* ``effects.desync.spread_ms``: see ``common_studio.perform.desync`` (``MAX_DESYNC_MS``).
 * ``effects.fills.notes``: see ``common_studio.perform.fills`` (``MAX_FILL_NOTES``).
 * ``effects.chord_roll.spread``: see ``common_studio.perform.chord_roll`` (``MAX_ROLL_SPREAD``).
 

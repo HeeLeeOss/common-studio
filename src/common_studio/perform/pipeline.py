@@ -5,8 +5,8 @@ The slots apply in this order (``PIPELINE``):
 1. ``swing``: the second half of each beat starts late (``swing`` module).
 2. ``groove``: a lay-back on every other beat of the bar (``groove`` module).
 3. ``accent``: velocity follows the metre (``accent`` module).
-4. ``rubato``: tempo curve. Not yet added.
-5. ``desync``: ensemble desync. Not yet added.
+4. ``rubato``: a tempo curve all parts follow (``rubato`` module).
+5. ``desync``: parts start a little apart (``desync`` module).
 6. ``fills``: added notes where a part rests (``fills`` module).
 7. ``chord_roll``: chords roll from the lowest note up (``chord_roll`` module).
 8. ``traits``: player traits. Not yet added.
@@ -29,9 +29,11 @@ from ..model import Arrangement
 from .accent import accent
 from .chord_roll import chord_roll
 from .config import LATER_SLOTS, PerformanceConfig
+from .desync import desync
 from .fills import fills
 from .groove import groove
 from .model import Performance, PerformedNote, PerformedPart
+from .rubato import rubato
 from .swing import swing
 
 Effect = Callable[[Performance, PerformanceConfig], Performance]
@@ -55,6 +57,8 @@ SLOTS: dict[str, Effect] = {
     "groove": groove,
     "accent": accent,
     **{name: _not_yet_added(name) for name in LATER_SLOTS},
+    "rubato": rubato,
+    "desync": desync,
     "fills": fills,
     "chord_roll": chord_roll,
 }
