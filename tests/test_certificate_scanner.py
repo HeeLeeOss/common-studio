@@ -57,10 +57,13 @@ URLS = [
     "https://example.org/tune#" + "access_token=" + made_up(12),
 ]
 ABSOLUTE_POSIX = ["/home/someone/takes/master.wav", "/tmp/render", "read from /etc/studio.conf today",
-                  "--out=/var/lib/studio", "'/Users/someone/Music'", "file:///home/someone/tune.abc"]
-WINDOWS_DRIVE = ["C:\\Users\\someone\\master.wav", "D:/takes/master.wav", "saved to c:\\render", "file:///C:/takes/a"]
+                  "--out=/var/lib/studio", "'/Users/someone/Music'", "file:///home/someone/tune.abc",
+                  "-/tmp/render", "--/tmp/render"]
+WINDOWS_DRIVE = ["C:\\Users\\someone\\master.wav", "D:/takes/master.wav", "saved to c:\\render", "file:///C:/takes/a",
+                 "\\secret.wav", "\\Windows", "from \\takes today"]
 UNC = ["\\\\server\\share\\master.wav", "copied from \\\\nas\\music", "//server/share/master.wav"]
-HOME = ["~/takes/master.wav", "~someone/takes", "from ~/Music today", "~\\takes\\master.wav"]
+HOME = ["~/takes/master.wav", "~someone/takes", "from ~/Music today", "~\\takes\\master.wav",
+        "cd ~", "--out=~", "~", "into ~ today"]
 CLIMBING = ["../master.wav", "stems/../../secrets", "..\\master.wav", "see ../notes", "takes/.."]
 
 PLANTED = [

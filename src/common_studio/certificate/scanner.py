@@ -12,11 +12,12 @@ Refused:
   authorisation, credential or session. The names are the ones the evidence gate refuses in a source URL.
 * ``absolute-path``: a POSIX path from the root, a Windows drive or root path, a UNC path, a ``file:`` or network-share
   URL, or a path that starts at a home-folder variable.
-* ``home-path``: a path that starts with ``~``.
+* ``home-path``: a path that starts with ``~``, or a ``~`` standing alone (``cd ~``, ``--out=~``).
 * ``climbing-path``: a path with a ``..`` step.
 
 Paths are looked for after undoing percent and HTML escapes, and also where they are glued to an option, as in
-``-I/include/dir``.
+``-I/include/dir`` or ``-/tmp/render``. A ``\\`` at the start of a word is read as a path from the root of a
+Windows drive, even with no second ``\\`` (``\\secret.wav``).
 
 Repository-relative paths are allowed. So is the path of a URL to a server (``SERVER_SCHEMES``), which names a place on
 that server and not on this machine; its credentials and parameters are still checked. A URL does not cover what is
@@ -104,7 +105,9 @@ _IN_URL = (
 _GLUED_OPTION = re.compile(
     r"(?<![\w/\\.-])("
     r"-(?:[A-Za-z]|isystem|iquote|idirafter|include|sysroot|rpath)(?=/|\\\\|~|\.\.|[A-Za-z]:[\\/])"
-    r"|-{1,2}[A-Za-z][A-Za-z-]*?(?=" + _MACHINE_ROOT + "))")
+    r"|-{1,2}[A-Za-z][A-Za-z-]*?(?=" + _MACHINE_ROOT + ")"
+    # A bare "-" or "--" glued to a path from the root or the home folder: "-/tmp/x", "--~/x".
+    r"|-{1,2}(?=[/\\~][^\s/\\]))")
 
 _ABSOLUTE = re.compile("|".join((
     r"(?<![A-Za-z])(?:file|smb|afp|nfs):[/\\]",
@@ -113,14 +116,15 @@ _ABSOLUTE = re.compile("|".join((
     r"[A-Za-z]:\\(?=[\w.~$ -])",                           # a drive glued to the word before it
     r"\\\\(?=[^\\\s])",                                    # UNC
     r"(?<![\w./\\-])//(?=[^\s/])",                         # UNC with forward slashes
-    r"(?<![\w.\\)-])\\(?=[\w.-]+\\)",                      # a Windows path from the root of the drive
+    r"(?<![\w.\\)-])\\(?=[\w.$-])",                          # a Windows path from the root of the drive
     # A "/" that does not follow something it could be joined to: "and/or", "3/4" and "C#/E" are not paths.
     r"(?<![\w.~)\]}+%#♯♭/-])/(?=[^\s/])",
     # A user's folder names the user, so only a word or a "." before it can make it part of a relative path.
     r"(?<![\w./])/(?:home|Users|root)/[^/\s]",
     r"(?:\$\{?(?:HOME|USERPROFILE)\}?|%(?:USERPROFILE|HOMEPATH|APPDATA|LOCALAPPDATA)%)(?=[\\/])",
 )))
-_HOME = re.compile(r"(?<![\w.~/\\-])~(?:[A-Za-z_][\w.-]*)?(?=[\\/])|^\s*~\s*$")
+# A "~" alone is the home folder too ("cd ~", "--out=~"); one before a number ("~3 dB") is not.
+_HOME = re.compile(r"(?<![\w.~/\\-])~(?:[A-Za-z_][\w.-]*)?(?=[\\/])|(?<![\w.~/\\-])~(?![\w.~/\\-])")
 _CLIMBING = re.compile(r"(?<![\w.])\.\.(?![\w.])|(?<![\w.])\.\.(?=[\\/])|(?<=[\\/])\.\.(?![\w.])")
 _PATHS = (("absolute-path", _ABSOLUTE), ("home-path", _HOME), ("climbing-path", _CLIMBING))
 
