@@ -18,7 +18,11 @@ least one finding that says why; the verdict is then ``blocked``, otherwise ``pa
 fails the checks that needed it. Findings concern a whole file, not a bar, so their ``bar`` is 0. They name parts and
 never paths, because the result is recorded in the release certificate.
 
-Files are 48 kHz, 24-bit PCM WAV, mono or stereo. The written file is what is measured, since rounding to 24 bits can
+The loudness and duration limits are inclusive, with ``_SLACK`` (a billionth) allowed for floating-point rounding. The
+true-peak ceiling is compared as it is.
+
+Files are 48 kHz, 24-bit PCM WAV, mono or stereo, with either the plain or the ``WAVE_FORMAT_EXTENSIBLE`` header. The
+header is read here because the standard ``wave`` module of Python 3.11 refuses the extensible one. The written file is what is measured, since rounding to 24 bits can
 move a peak. Each delivered file is read once, so what is measured is what is hashed.
 
 ``render(out_dir)`` renders the same inputs again into the empty folder ``out_dir`` and returns ``(stems, master)``:
@@ -32,11 +36,10 @@ raises when ``result.blocked``.
 from __future__ import annotations
 
 import hashlib
-import io
 import math
 import os
+import struct
 import tempfile
-import wave
 from array import array
 from dataclasses import dataclass
 from fractions import Fraction
@@ -56,6 +59,10 @@ STEM_FLOOR_DBFS = -60
 
 _WIDTH = 3  # bytes in a 24-bit sample
 _FULL_SCALE = 2**23
+_SLACK = 1e-9
+_PCM = 1
+_EXTENSIBLE = 0xFFFE
+_PCM_SUBFORMAT = bytes.fromhex("0100000000001000800000aa00389b71")  # the GUID that means PCM in an extensible header
 
 PathLike = Union[str, os.PathLike]
 Render = Callable[[Path], tuple[Mapping[str, PathLike], PathLike]]
@@ -116,20 +123,53 @@ class _Audio:
         )
 
 
+def _chunks(data: bytes) -> dict[bytes, bytes]:
+    """The ``fmt `` and ``data`` chunks of a RIFF WAVE file."""
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise _Unreadable("is not a PCM WAV file")
+    found: dict[bytes, bytes] = {}
+    position = 12
+    while position + 8 <= len(data):
+        name, size = struct.unpack_from("<4sI", data, position)
+        if name in (b"fmt ", b"data"):
+            if name in found:
+                raise _Unreadable("is not a PCM WAV file: a chunk is repeated")
+            found[name] = data[position + 8:position + 8 + size]
+            if len(found[name]) != size:
+                raise _Unreadable("is cut short")
+        position += 8 + size + (size & 1)  # chunks start on even offsets
+    if len(found) != 2:
+        raise _Unreadable("is not a PCM WAV file: the format or the samples are missing")
+    return found
+
+
+def _channel_count(form: bytes) -> int:
+    """The number of channels, having checked that the format chunk describes 48 kHz 24-bit PCM."""
+    if len(form) < 16:
+        raise _Unreadable("is not a PCM WAV file")
+    tag, channels, rate, _, block, bits = struct.unpack_from("<HHIIHH", form)
+    valid = bits
+    if tag == _EXTENSIBLE:
+        if len(form) < 40 or form[24:40] != _PCM_SUBFORMAT:
+            raise _Unreadable("is not a PCM WAV file")
+        valid = struct.unpack_from("<H", form, 18)[0]
+    elif tag != _PCM:
+        raise _Unreadable("is not a PCM WAV file")
+    if (rate, bits, valid) != (SAMPLE_RATE, 8 * _WIDTH, 8 * _WIDTH) or channels not in (1, 2) \
+            or block != channels * _WIDTH:
+        raise _Unreadable(f"is not 48 kHz 24-bit mono or stereo ({rate} Hz, {valid} bits, {channels} channels)")
+    return channels
+
+
 def _read(path: PathLike) -> _Audio:
     try:
         data = Path(path).read_bytes()
     except OSError:
         raise _Unreadable("is missing or cannot be read") from None
-    try:
-        with wave.open(io.BytesIO(data), "rb") as wav:
-            channels, width, rate, count = wav.getnchannels(), wav.getsampwidth(), wav.getframerate(), wav.getnframes()
-            frames = wav.readframes(count)
-    except (wave.Error, EOFError, RuntimeError):
-        raise _Unreadable("is not a PCM WAV file") from None
-    if (rate, width) != (SAMPLE_RATE, _WIDTH) or channels not in (1, 2):
-        raise _Unreadable(f"is not 48 kHz 24-bit mono or stereo ({rate} Hz, {8 * width} bits, {channels} channels)")
-    if len(frames) != count * channels * _WIDTH:
+    chunks = _chunks(data)
+    channels = _channel_count(chunks[b"fmt "])
+    frames = chunks[b"data"]
+    if len(frames) % (channels * _WIDTH):
         raise _Unreadable("is cut short")
     return _Audio(hashlib.sha256(data).hexdigest(), channels, frames)
 
@@ -142,7 +182,7 @@ def _check_loudness(samples: list[array], target: float) -> Problems:
         loudness = integrated_loudness(samples)
     except ValueError as error:
         return [("unmeasurable", f"the master's loudness cannot be measured: {error}")]
-    if abs(loudness - target) <= LOUDNESS_TOLERANCE_LU:
+    if abs(loudness - target) <= LOUDNESS_TOLERANCE_LU + _SLACK:
         return []
     return [("off-target", f"the master is at {loudness:.2f} LUFS; the target is {target:.2f} LUFS, "
                            f"give or take {LOUDNESS_TOLERANCE_LU} LU")]
@@ -162,7 +202,7 @@ def _check_duration(length: int, performance_seconds: float, tail_seconds: float
     actual = Fraction(length, SAMPLE_RATE)
     # Through str, so that 0.1 means a tenth and a difference of exactly the tolerance passes.
     expected = Fraction(str(performance_seconds)) + Fraction(str(tail_seconds))
-    if abs(actual - expected) <= DURATION_TOLERANCE_S:
+    if abs(actual - expected) <= DURATION_TOLERANCE_S + Fraction(str(_SLACK)):
         return []
     return [("wrong-length", f"the master lasts {float(actual):.3f} s; the performance and its tail last "
                              f"{float(expected):.3f} s")]
