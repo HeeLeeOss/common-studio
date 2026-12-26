@@ -66,6 +66,16 @@ it. Every value but `steadiness` is neutral at 0. What each changes, and by how 
 `config.canonical_json()` is the merged configuration for hashing. The settings are listed in `perform/config.py`, and
 the fixed effect order, with a slot for each later effect, in `perform/pipeline.py`.
 
+## Built-in synthesiser
+
+```python
+result = synthesise(perform(arrangement, config), Tuning("just", tonic=62), "stems")  # from common_studio.render
+```
+
+One mono 48 kHz, 24-bit WAV stem per part, in pure Python with no other program and no samples. Every part has the same
+plain voice, at the frequencies of the tuning given. The same input gives the same bytes in the same environment, which
+`result.environment` records. The sound, timing and level rules are in `render/synth.py`.
+
 ## Rendering with FluidSynth (optional)
 
 `common_studio.render.fluidsynth.render_stems(performance, manifest, soundfont, out_dir)` renders one WAV stem per part
