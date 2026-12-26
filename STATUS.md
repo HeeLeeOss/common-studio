@@ -6,10 +6,10 @@ Generated from this repository's task files and the deed receipts on the host th
 
 | State | Tasks |
 | --- | --- |
-| open | 7 |
+| open | 6 |
 | in progress | 0 |
 | review | 0 |
-| done | 8 |
+| done | 9 |
 | delivered | 12 |
 
 This project is done when: Each milestone is a GitHub release on the project repository whose assets, fetched back from GitHub, match the bytes in the repository, with the licence gates and the clean-room review recorded; the studio is adopted by a partner only in a later milestone.
@@ -33,7 +33,7 @@ none
 
 ## Last sync
 
-2026-12-26T12:11:46Z (UTC), by hee-lee-oss complete
+2026-12-26T12:13:03Z (UTC), by hee-lee-oss complete
 
 ## Links
 
