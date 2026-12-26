@@ -95,6 +95,13 @@ result = master([left, right], MasterConfig.from_dict({"target_lufs": -16, "ceil
 below the ceiling, both measured by `common_studio.audio`. Check `result.passed`: a target that cannot be reached is not
 an error, and `result.message` gives what was measured instead.
 
+## Post-master verification
+
+`common_studio.verify.verify_master` checks a written master and its stems: integrated loudness within 0.5 LU of the
+target, true peak at or below the ceiling, length within 0.1 s of the performance plus its tail, every stem above
+-60 dBFS, and a second render with the same SHA-256 hashes. The caller passes the render function. It returns the same
+`StageResult` as the pre-render checks, naming every check that failed; the rules are in `verify/post_master.py`.
+
 ## Ingest and the licence-evidence gate
 
 `common_studio.ingest` reads ABC (`parse_abc`), uncompressed partwise MusicXML (`parse_musicxml`), Standard MIDI
