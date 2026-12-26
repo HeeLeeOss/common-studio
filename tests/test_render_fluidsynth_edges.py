@@ -41,6 +41,8 @@ with wave.open(args[args.index("-F") + 1], "wb") as stem:
 
 
 def setup(tmp_path, fail_from=99):
+    if sys.platform == "win32":
+        pytest.skip("the stub program is a #!/bin/sh script, which Windows cannot run")
     script = tmp_path / "stub.py"
     script.write_text(f"COUNT = {str(tmp_path / 'count')!r}\nFAIL_FROM = {fail_from}\n{STUB}", encoding="utf-8")
     program = tmp_path / "fluidsynth"
