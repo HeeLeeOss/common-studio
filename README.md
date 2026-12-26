@@ -53,6 +53,11 @@ Fills and chord roll take their parameters under `effects`, and are off by defau
 `"effects": {"fills": {"notes": 2}, "chord_roll": {"spread": 0.125}}`. `notes` is the most notes added to a part in one
 bar, up to `MAX_FILL_NOTES`; `spread` is how many beats a chord takes to roll, up to `MAX_ROLL_SPREAD`. `perform/fills.py`
 and `perform/chord_roll.py` say what each does.
+
+Two more effects are set under `effects`, for example `{"rubato": {"sway": 0.1}, "desync": {"spread_ms": 12}}`:
+`rubato.sway` is a seeded tempo curve that moves every part together by up to that many beats, leaving bar lines
+alone (at most `MAX_RUBATO_SWAY`, 0.25); `desync.spread_ms` starts notes up to that many milliseconds early or late,
+differently for each part (at most `MAX_DESYNC_MS`, 30). Both are 0 by default, and a larger value is refused.
 `config.canonical_json()` is the merged configuration for hashing. The settings are listed in `perform/config.py`, and
 the fixed effect order, with a slot for each later effect, in `perform/pipeline.py`.
 
