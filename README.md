@@ -102,6 +102,14 @@ target, true peak at or below the ceiling, length within 0.1 s of the performanc
 -60 dBFS, and a second render with the same SHA-256 hashes. The caller passes the render function. It returns the same
 `StageResult` as the pre-render checks, naming every check that failed; the rules are in `verify/post_master.py`.
 
+## Clearance certificate
+
+`common_studio.certificate.write_certificate` writes a release's `provenance.json`: the three evidence records, every
+asset with its licence and attribution, the merged configuration and seed, the environment, every check result with its
+waivers, and the SHA-256 of the master, each stem and the MIDI file. It first scans the whole certificate and writes
+nothing if it finds a private key, a token in a listed provider format, a URL with credentials or a token parameter, or
+a machine-specific path. The scan knows formats, so it cannot catch every secret. The schema is `certificate.SCHEMA`.
+
 ## Ingest and the licence-evidence gate
 
 `common_studio.ingest` reads ABC (`parse_abc`), uncompressed partwise MusicXML (`parse_musicxml`), Standard MIDI
