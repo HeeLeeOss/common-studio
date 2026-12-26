@@ -241,8 +241,12 @@ def with_recorded_waivers(arr: Arrangement, text: str) -> Arrangement:
     """Attach a stored waiver record to its arrangement. Refuses a record for another arrangement or a
     waiver without a written reason, so a hand-edited record cannot slip past a blocker."""
     d = json.loads(text)
+    if not isinstance(d, dict):
+        raise ValueError("a waiver record is an object")
     if d.get("schema") != WAIVER_SCHEMA or d.get("arrangement") != arr.id:
         raise ValueError("waiver record does not belong to this arrangement")
+    if not isinstance(d.get("waivers", []), list):
+        raise ValueError("a waiver record's waivers are a list")
     ws = tuple(Waiver.from_dict(w) for w in d.get("waivers", ()))
     if any(w.check != "harmony-clash" for w in ws):
         raise ValueError("only a blocking check can be waived")
