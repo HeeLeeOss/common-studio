@@ -58,6 +58,11 @@ Two more effects are set under `effects`, for example `{"rubato": {"sway": 0.1},
 `rubato.sway` is a seeded tempo curve that moves every part together by up to that many beats, leaving bar lines
 alone (at most `MAX_RUBATO_SWAY`, 0.25); `desync.spread_ms` starts notes up to that many milliseconds early or late,
 differently for each part (at most `MAX_DESYNC_MS`, 30). Both are 0 by default, and a larger value is refused.
+
+Each player can be given traits of their own, such as `{"traits": {"bass": {"push": -0.5, "legato": 1}}}` under
+`effects`. `push` (-1 to 1) plays ahead of or behind the beat and `steadiness` (0 to 1, neutral 1) lets the timing
+wobble; `legato` (0 to 1) lengthens notes; `flair` (0 to 1) varies loudness and `confidence` (-1 to 1) raises or lowers
+it. Every value but `steadiness` is neutral at 0. What each changes, and by how much at most, is in `perform/traits.py`.
 `config.canonical_json()` is the merged configuration for hashing. The settings are listed in `perform/config.py`, and
 the fixed effect order, with a slot for each later effect, in `perform/pipeline.py`.
 
