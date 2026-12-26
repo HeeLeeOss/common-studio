@@ -147,3 +147,19 @@ def test_waiver_record_refuses_tampering():
     with pytest.raises(ValueError):
         with_recorded_waivers(fx.clash(), json.dumps(rec))
     assert run_stage(fx.clash()).blocked
+
+
+@pytest.mark.parametrize("text", ["[]", '"waivers"', "null", "3"], ids=["list", "string", "null", "number"])
+def test_waiver_record_that_is_not_an_object_is_refused(text):
+    from common_studio import with_recorded_waivers
+    with pytest.raises(ValueError):
+        with_recorded_waivers(fx.clash(), text)
+
+
+@pytest.mark.parametrize("waivers", [3, "harmony-clash", {"check": "harmony-clash"}], ids=["number", "string", "object"])
+def test_waiver_list_that_is_not_a_list_is_refused(waivers):
+    from common_studio import waivers_to_json, with_recorded_waivers
+    rec = json.loads(waivers_to_json(waive(fx.clash(), "harmony-clash", "Deliberate bitonal bite in bar 2")))
+    rec["waivers"] = waivers
+    with pytest.raises(ValueError):
+        with_recorded_waivers(fx.clash(), json.dumps(rec))
