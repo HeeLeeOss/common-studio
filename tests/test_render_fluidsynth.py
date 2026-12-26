@@ -60,6 +60,8 @@ with open(LOG, "a", encoding="utf-8") as log:
 
 
 def make_program(folder: Path, body: str, name: str = "fluidsynth") -> Path:
+    if sys.platform == "win32":
+        pytest.skip("the stub program is a #!/bin/sh script, which Windows cannot run")
     folder.mkdir(exist_ok=True)
     script = folder / "stub.py"
     script.write_text(body, encoding="utf-8")

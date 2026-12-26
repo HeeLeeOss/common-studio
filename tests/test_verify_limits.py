@@ -96,7 +96,7 @@ def test_a_limit_reached_through_float_arithmetic_still_passes(tmp_path):
     wav(samples(), tag=0xFFFE),
     wav(samples(), before=chunk(b"LIST", b"odd")),
     wav(samples(FRAMES - 1), pad=False),  # an odd number of bytes with no padding after it
-])
+], ids=["extensible", "odd-chunk-before-data", "no-final-pad"])
 def test_every_ordinary_form_of_24_bit_pcm_is_read(tmp_path, content):
     assert check(tmp_path, content, VerifyConfig(settings().target_lufs, 0, 0.25)) == set()
 
@@ -108,6 +108,6 @@ def test_every_ordinary_form_of_24_bit_pcm_is_read(tmp_path, content):
     wav(samples(), before=chunk(b"data", b"\0\0\0")),
     wav(samples())[:36],
     b"RIFF\x04\0\0\0WAVE",
-])
+], ids=["float-tag", "extensible-float", "20-valid-bits", "two-data-chunks", "no-data-chunk", "no-chunks"])
 def test_anything_else_is_not_measured(tmp_path, content):
     assert check(tmp_path, content) >= {"loudness", "true-peak", "duration", "stem-level"}
